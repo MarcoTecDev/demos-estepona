@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Demo: no indexar para no competir con la web real de la clínica -->
+<meta name="robots" content="noindex, nofollow">
+<title>Clínica Dental Dra. Mariscal Fernández · Dentista en Estepona</title>
+<meta name="description" content="Clínica dental en Estepona desde 2011. Odontología general e infantil, ortodoncia, implantes, prótesis y estética dental. Pide tu cita online.">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
+
+<header class="top" id="top">
+  <div class="wrap top__in">
+    <a href="#top" class="brand"><img src="img/logo.webp" alt="Clínica Dental Dra. Mariscal Fernández" width="210" height="41"></a>
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a href="#clinica" data-i18n="nav.clinic">La clínica</a>
+      <a href="#tratamientos" data-i18n="nav.treat">Tratamientos</a>
+      <a href="#casos" data-i18n="nav.cases">Casos</a>
+      <a href="#equipo" data-i18n="nav.team">Equipo</a>
+      <a href="#contacto" data-i18n="nav.contact">Contacto</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="es" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a href="#cita" class="btn btn--primary top__cta" data-i18n="cta">Pedir cita</a>
+    <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__txt">
+        <p class="pill" data-i18n="hero.pill">Clínica dental en Estepona desde 2011</p>
+        <h1 data-i18n="hero.title">Tu clínica dental de confianza en Estepona</h1>
+        <p class="lead" data-i18n="hero.lead">Odontología de calidad a precio asequible, con un diagnóstico personalizado para cada paciente.</p>
+        <div class="hero__cta">
+          <a href="#cita" class="btn btn--primary btn--lg" data-i18n="cta">Pedir cita</a>
+          <a href="tel:+34952803490" class="btn btn--line btn--lg">952 80 34 90</a>
+        </div>
+        <ul class="ticks">
+          <li data-i18n="hero.t1">Radiología digital y diagnóstico 3D (CBCT)</li>
+          <li data-i18n="hero.t2">Equipo multidisciplinar de 10 profesionales</li>
+          <li data-i18n="hero.t3">Tratamientos conservadores y de mínima invasión</li>
+        </ul>
+      </div>
+      <figure class="hero__img">
+        <img src="img/gabinete-verde.webp" alt="Gabinete dental verde de la clínica, con sillón y equipo moderno" width="1080" height="1920">
+        <figcaption class="hours-card">
+          <strong data-i18n="hero.today">Hoy</strong>
+          <span id="today-hours">—</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec clinica" id="clinica" aria-labelledby="cl-t">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="eyebrow" data-i18n="cl.eyebrow">La clínica</p>
+          <h2 id="cl-t" data-i18n="cl.title">Te tratamos como nos gustaría que nos tratasen</h2>
+        </div>
+        <div>
+          <p data-i18n="cl.p1">La Dra. Mariscal terminó sus estudios en 2005 y, tras seis años trabajando en clínicas de Estepona y Sabinillas, abrió su propia consulta en 2011.</p>
+          <p data-i18n="cl.p2">Proponemos soluciones personalizadas tras estudiar cada caso, con pasión, honradez y empatía.</p>
+        </div>
+      </div>
+      <div class="cards3">
+        <article class="card"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13M9 21v-5h6v5M12 8v5M9.5 10.5h5"/></svg></span><h3 data-i18n="r1.t">Instalaciones modernas</h3><p data-i18n="r1.p">Espacios cómodos y equipados para tratamientos de calidad.</p></article>
+        <article class="card"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/></svg></span><h3 data-i18n="r2.t">Nuevas tecnologías</h3><p data-i18n="r2.p">Radiología digital, cámara intraoral, diagnóstico 3D (CBCT) y localizador de ápices para endodoncias.</p></article>
+        <article class="card"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3 data-i18n="r3.t">Higiene y esterilización</h3><p data-i18n="r3.p">Protocolos estrictos de higiene y esterilización en cada gabinete.</p></article>
+      </div>
+      <div class="rail" tabindex="0" aria-label="Fotos de las instalaciones">
+        <figure><img src="img/gabinete-azul.webp" alt="Gabinete azul" loading="lazy" width="1080" height="1920"><figcaption data-i18n="f1">Gabinete azul</figcaption></figure>
+        <figure><img src="img/gabinete-aguamarian.webp" alt="Gabinete aguamarina" loading="lazy" width="1080" height="1920"><figcaption data-i18n="f2">Gabinete aguamarina</figcaption></figure>
+        <figure><img src="img/sala-radiologia-digital.webp" alt="Sala de radiología digital con equipo de diagnóstico 3D" loading="lazy" width="851" height="1080"><figcaption data-i18n="f3">Radiología digital</figcaption></figure>
+        <figure><img src="img/escaneo-fabricacion.webp" alt="Equipo de escaneado y fabricación digital CEREC" loading="lazy" width="1080" height="1803"><figcaption data-i18n="f4">Escaneado y fabricación</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec trat" id="tratamientos" aria-labelledby="tr-t">
+    <div class="wrap">
+      <header class="head"><p class="eyebrow" data-i18n="tr.eyebrow">Tratamientos</p><h2 id="tr-t" data-i18n="tr.title">¿En qué consiste cada tratamiento?</h2>
+        <p data-i18n="tr.lead">Toca un tratamiento para ver en qué consiste y qué puedes esperar. En la primera visita estudiamos tu caso y te explicamos las opciones.</p></header>
+      <!-- Textos generales y prudentes, basados en su web. Sin precios ni promesas de resultado -->
+      <div class="acc" id="acc"></div>
+    </div>
+  </section>
+
+  <section class="sec casos" id="casos" aria-labelledby="ca-t">
+    <div class="wrap">
+      <header class="head"><p class="eyebrow" data-i18n="ca.eyebrow">Casos clínicos</p><h2 id="ca-t" data-i18n="ca.title">Resultados reales de nuestros pacientes</h2>
+        <p data-i18n="ca.lead">Desliza para comparar el antes y el después.</p></header>
+      <div class="cases" id="cases"></div>
+    </div>
+  </section>
+
+  <section class="sec equipo" id="equipo" aria-labelledby="eq-t">
+    <div class="wrap">
+      <header class="head"><p class="eyebrow" data-i18n="eq.eyebrow">Equipo</p><h2 id="eq-t" data-i18n="eq.title">Un equipo en constante formación</h2></header>
+      <div class="team" id="team"></div>
+    </div>
+  </section>
+
+  <section class="sec opin" aria-labelledby="op-t">
+    <div class="wrap">
+      <header class="head"><p class="eyebrow" data-i18n="op.eyebrow">Opiniones</p><h2 id="op-t" data-i18n="op.title">Lo que dicen nuestros pacientes</h2></header>
+      <!-- EJEMPLO: aquí se cargarán sus reseñas reales de Google (widget o API de Google Places) -->
+      <div class="reviews">
+        <div class="review review--ph"><p class="tag" data-i18n="op.tag">Ejemplo</p><p class="stars" aria-hidden="true">★★★★★</p><p data-i18n="op.ph">Aquí aparecerán sus reseñas de Google.</p><p class="who">[Nombre del paciente]</p></div>
+        <div class="review review--ph"><p class="tag" data-i18n="op.tag">Ejemplo</p><p class="stars" aria-hidden="true">★★★★★</p><p data-i18n="op.ph">Aquí aparecerán sus reseñas de Google.</p><p class="who">[Nombre del paciente]</p></div>
+        <div class="review review--ph"><p class="tag" data-i18n="op.tag">Ejemplo</p><p class="stars" aria-hidden="true">★★★★★</p><p data-i18n="op.ph">Aquí aparecerán sus reseñas de Google.</p><p class="who">[Nombre del paciente]</p></div>
+      </div>
+      <p class="center small" data-i18n="op.note">Puntuación media en Google: [dato pendiente]</p>
+    </div>
+  </section>
+
+  <section class="sec cita" id="cita" aria-labelledby="ci-t">
+    <div class="wrap cita__grid">
+      <div>
+        <p class="eyebrow eyebrow--l" data-i18n="ci.eyebrow">Cita online</p>
+        <h2 id="ci-t" data-i18n="ci.title">Pide tu cita en un minuto</h2>
+        <p data-i18n="ci.lead">Dinos qué necesitas y cuándo te viene mejor. Te llamamos para confirmar el día y la hora.</p>
+        <p class="alt" data-i18n="ci.alt">¿Prefieres WhatsApp?</p>
+        <a class="btn btn--white" href="https://wa.me/34608783633?text=Hola%2C%20quer%C3%ADa%20pedir%20cita" target="_blank" rel="noopener">WhatsApp 608 78 36 33</a>
+      </div>
+      <!-- Formulario de demostración: no envía datos. Se conectará más adelante (email de la clínica o software de citas) -->
+      <form class="form" id="form" novalidate>
+        <div class="ok" hidden tabindex="-1" id="ok">
+          <p class="ok__ico" aria-hidden="true">✓</p>
+          <h3 data-i18n="ci.ok">¡Solicitud recibida!</h3>
+          <p id="ok-txt"></p>
+          <p class="small" data-i18n="ci.demo">Esto es una demostración: la solicitud no se ha enviado.</p>
+        </div>
+        <div class="fields">
+          <label for="f-tr" data-i18n="ci.tr">Tratamiento de interés</label>
+          <select id="f-tr" name="tratamiento" required></select>
+          <div class="two">
+            <div><label for="f-day" data-i18n="ci.day">Día preferido</label><input type="date" id="f-day" name="dia" required></div>
+            <div><span class="lbl" id="f-slot-l" data-i18n="ci.slot">Franja</span>
+              <div class="seg" role="radiogroup" aria-labelledby="f-slot-l">
+                <label><input type="radio" name="franja" value="mañana" checked><span data-i18n="ci.am">Mañana</span></label>
+                <label><input type="radio" name="franja" value="tarde" id="f-pm"><span data-i18n="ci.pm">Tarde</span></label>
+              </div></div>
+          </div>
+          <p class="small" id="f-day-msg" role="status"></p>
+          <label for="f-name" data-i18n="ci.name">Nombre y apellidos</label>
+          <input id="f-name" name="nombre" autocomplete="name" required>
+          <label for="f-tel" data-i18n="ci.tel">Teléfono</label>
+          <input id="f-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +]{9,15}">
+          <label class="chk"><input type="checkbox" id="f-priv" required> <span data-i18n="ci.priv">He leído y acepto la política de privacidad. Mis datos solo se usarán para gestionar la cita.</span></label>
+          <button class="btn btn--primary btn--lg btn--block" type="submit" data-i18n="ci.send">Solicitar cita</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="sec contacto" id="contacto" aria-labelledby="co-t">
+    <div class="wrap co__grid">
+      <div>
+        <p class="eyebrow" data-i18n="co.eyebrow">Contacto</p>
+        <h2 id="co-t" data-i18n="co.title">Estamos en Avenida Puerta del Mar</h2>
+        <table class="hours" id="hours"></table>
+        <address>
+          <p>Av. Puerta del Mar, Edificio Las Brisas nº 46, bajo<br>29680 Estepona (Málaga)</p>
+          <p><span data-i18n="co.phone">Teléfono</span>: <a href="tel:+34952803490">952 80 34 90</a><br>
+             WhatsApp: <a href="https://wa.me/34608783633" target="_blank" rel="noopener">608 78 36 33</a><br>
+             Email: <a href="mailto:clinicamariscalfernandez@gmail.com">clinicamariscalfernandez@gmail.com</a></p>
+          <p><a href="https://www.facebook.com/pages/Cl%C3%ADnica-Dental-Doctora-Mariscal-Fern%C3%A1ndez/154752344632683" target="_blank" rel="noopener">Facebook</a></p>
+        </address>
+        <div class="job">
+          <h3 data-i18n="job.t">¿Quieres trabajar con nosotros?</h3>
+          <p data-i18n="job.p">Buscamos higienistas y odontólogos que compartan nuestra pasión por el trato cercano.</p>
+          <a href="mailto:clinicamariscalfernandez@gmail.com?subject=Curr%C3%ADculum" data-i18n="job.a">Enviar currículum →</a>
+        </div>
+      </div>
+      <div class="map"><iframe title="Mapa: Clínica Dental Dra. Mariscal Fernández, Av. Puerta del Mar 46, Estepona" src="https://www.google.com/maps?q=Av.+Puerta+del+Mar+46,+29680+Estepona,+M%C3%A1laga&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>© Clínica Dental Doctora Mariscal Fernández · Estepona (Málaga)</p>
+    <p class="credit">Propuesta de diseño web realizada por Marco Carro Peyper · <a href="mailto:mcarropeyper@gmail.com">mcarropeyper@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="mbar"><a href="#cita" class="btn btn--primary btn--block" data-i18n="cta">Pedir cita</a></div>
+<a class="wa" href="https://wa.me/34608783633?text=Hola%2C%20quer%C3%ADa%20pedir%20cita" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>
+</a>
+<script src="app.js"></script>
+</body>
+</html>

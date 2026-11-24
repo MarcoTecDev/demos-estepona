@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Demo: no indexar para no competir con la web real del negocio -->
+<meta name="robots" content="noindex, nofollow">
+<title>Restaurante Abanico · Estepona · ¡Sabores con duende!</title>
+<meta name="description" content="Restaurante Abanico en Estepona: carnes a la parrilla y tapas originales con producto fresco. Reserva tu mesa online.">
+<meta name="theme-color" content="#8f3b1b">
+<link rel="icon" href="img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
+
+<header class="top" id="top">
+  <div class="wrap top__in">
+    <a href="#top" class="brand"><img src="img/logo.webp" alt="Restaurante Abanico" width="180" height="61"></a>
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a href="#carta" data-i18n="nav.menu">Carta</a>
+      <a href="#reservar" data-i18n="nav.book">Reservar</a>
+      <a href="#nosotros" data-i18n="nav.about">Nosotros</a>
+      <a href="#galeria" data-i18n="nav.gallery">Galería</a>
+      <a href="#contacto" data-i18n="nav.contact">Contacto</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="es" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__mosaic" aria-hidden="true">
+      <img src="img/vacio.webp" alt="" width="800" height="800">
+      <img src="img/langostinos.webp" alt="" width="800" height="800">
+      <img src="img/berenjenas.webp" alt="" width="800" height="800">
+      <img src="img/empanada.webp" alt="" width="800" height="800">
+      <img src="img/abanico-iberico.webp" alt="" width="800" height="800">
+      <img src="img/provoleta.webp" alt="" width="800" height="800">
+    </div>
+    <div class="hero__txt wrap">
+      <p class="hero__kicker">Restaurante Abanico · Estepona</p>
+      <h1 id="hero-title" data-i18n="hero.title">¡Sabores con duende!</h1>
+      <p class="hero__lead" data-i18n="hero.lead">Carnes a la parrilla y tapas originales elaboradas con los mejores productos frescos de Estepona.</p>
+      <div class="hero__cta">
+        <a href="#reservar" class="btn btn--light" data-i18n="cta.book">Reservar mesa</a>
+        <a href="#carta" class="btn btn--ghost" data-i18n="cta.menu">Ver la carta</a>
+      </div>
+      <a class="rating" href="https://www.google.com/maps/search/?api=1&query=Restaurante+Abanico+Estepona" target="_blank" rel="noopener">
+        <span class="rating__n">4,9</span>
+        <span class="rating__stars" aria-hidden="true">★★★★★</span>
+        <span class="rating__c" data-i18n="hero.reviews">417 reseñas en Google</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="ribbon" aria-hidden="true">
+    <p><span data-i18n="rib.1">Carnes a la parrilla</span> ✦ <span data-i18n="rib.2">Tapas originales</span> ✦ <span data-i18n="rib.3">Producto fresco</span> ✦ <span data-i18n="rib.4">Terraza</span> ✦</p>
+  </div>
+
+  <!-- CARTA -->
+  <section class="sec carta" id="carta" aria-labelledby="carta-t">
+    <div class="wrap">
+      <header class="sec__head">
+        <p class="eyebrow" data-i18n="menu.eyebrow">La carta</p>
+        <h2 id="carta-t" data-i18n="menu.title">Para picar, compartir y repetir</h2>
+      </header>
+      <div class="tabs" role="tablist" aria-label="Categorías de la carta" id="tabs"></div>
+      <div class="dishes" id="dishes" role="tabpanel" aria-live="polite"></div>
+      <div class="legend">
+        <p class="legend__title" data-i18n="menu.allergens">Alérgenos</p>
+        <ul id="legend"></ul>
+        <!-- Alérgenos deducidos solo de los ingredientes de la descripción de cada plato en su web: el restaurante debe confirmarlos -->
+        <p class="legend__note" data-i18n="menu.note">Alérgenos orientativos según la descripción de cada plato, <mark>[pendientes de confirmar por el restaurante]</mark>. Si tienes alguna alergia o intolerancia, avísanos al reservar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVA -->
+  <section class="sec reserva" id="reservar" aria-labelledby="res-t">
+    <div class="wrap reserva__grid">
+      <div class="reserva__intro">
+        <p class="eyebrow eyebrow--light" data-i18n="book.eyebrow">Reserva online</p>
+        <h2 id="res-t" data-i18n="book.title">Tu mesa en tres pasos</h2>
+        <p data-i18n="book.lead">Elige día, hora y número de personas. Solo te mostramos las horas en las que estamos abiertos.</p>
+        <ul class="hours-mini" id="hours-mini"></ul>
+      </div>
+
+      <!-- Formulario de demostración: no envía datos. Se conectará más adelante al sistema de reservas o al email del restaurante -->
+      <form class="booking" id="booking" novalidate>
+        <ol class="steps" aria-hidden="true"><li class="on">1</li><li>2</li><li>3</li></ol>
+
+        <fieldset class="step" data-step="1">
+          <legend data-i18n="book.s1">¿Cuándo venís?</legend>
+          <label for="b-date" data-i18n="book.date">Fecha</label>
+          <input type="date" id="b-date" name="fecha" required>
+          <p class="hint" id="b-date-msg" role="status"></p>
+          <p class="lbl" id="b-time-l" data-i18n="book.time">Hora</p>
+          <div class="slots" id="slots" role="radiogroup" aria-labelledby="b-time-l"><p class="hint" data-i18n="book.pickdate">Primero elige una fecha.</p></div>
+          <label for="b-pax" data-i18n="book.pax">Personas</label>
+          <div class="pax">
+            <button type="button" class="pax__b" data-d="-1" aria-label="Menos personas">−</button>
+            <input type="number" id="b-pax" name="personas" min="1" max="20" value="2" inputmode="numeric">
+            <button type="button" class="pax__b" data-d="1" aria-label="Más personas">+</button>
+          </div>
+          <p class="hint" data-i18n="book.groups">Para grupos grandes, mejor llámanos.</p>
+          <button type="button" class="btn btn--primary btn--block" data-next data-i18n="book.next">Continuar</button>
+        </fieldset>
+
+        <fieldset class="step" data-step="2" hidden>
+          <legend data-i18n="book.s2">Tus datos</legend>
+          <label for="b-name" data-i18n="book.name">Nombre</label>
+          <input id="b-name" name="nombre" autocomplete="name" required>
+          <label for="b-tel" data-i18n="book.tel">Teléfono</label>
+          <input id="b-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9 +]{9,15}">
+          <label for="b-notes" data-i18n="book.notes">Comentarios (alergias, carrito de bebé, terraza…)</label>
+          <textarea id="b-notes" name="comentarios" rows="2"></textarea>
+          <div class="row2">
+            <button type="button" class="btn btn--line" data-prev data-i18n="book.back">Atrás</button>
+            <button type="submit" class="btn btn--primary" data-i18n="book.send">Confirmar reserva</button>
+          </div>
+        </fieldset>
+
+        <div class="step done" data-step="3" hidden tabindex="-1">
+          <p class="done__ico" aria-hidden="true">✓</p>
+          <h3 data-i18n="book.ok">¡Reserva recibida!</h3>
+          <p id="b-summary"></p>
+          <p class="hint" data-i18n="book.demo">Esto es una demostración: la reserva no se ha enviado.</p>
+          <button type="button" class="btn btn--line" data-reset data-i18n="book.again">Hacer otra reserva</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- RESEÑAS -->
+  <section class="sec resenas" aria-labelledby="rev-t">
+    <div class="wrap">
+      <div class="score">
+        <p class="score__n">4,9</p>
+        <p class="score__s" aria-hidden="true">★★★★★</p>
+        <h2 id="rev-t" data-i18n="rev.title">417 reseñas en Google</h2>
+        <p data-i18n="rev.lead">La gente no para de hablar bien de nosotros.</p>
+      </div>
+      <!-- Opiniones reales publicadas en su web actual (widget de Google) -->
+      <div class="quotes">
+        <blockquote><p>“Brutal el sitio, brutal la calidad del servicio y brutal la comida!”</p><footer>Juan Ángel C. · Google</footer></blockquote>
+        <blockquote><p>“Súper recomendado!! La atención espectacular, la comida riquísima y a precios muy buenos.”</p><footer>Nerea B. · Google</footer></blockquote>
+        <blockquote><p>“Abanico was amazing. It’s an absolute must visit if you are in Estepona.”</p><footer>Matt Q. · Google</footer></blockquote>
+      </div>
+      <p class="center"><a class="btn btn--line" href="https://www.google.com/maps/search/?api=1&query=Restaurante+Abanico+Estepona" target="_blank" rel="noopener" data-i18n="rev.all">Ver todas las reseñas</a></p>
+    </div>
+  </section>
+
+  <!-- NOSOTROS -->
+  <section class="sec nosotros" id="nosotros" aria-labelledby="ab-t">
+    <div class="wrap nosotros__grid">
+      <figure class="nosotros__img">
+        <img src="img/local.webp" alt="Fachada del Restaurante Abanico en el Camino del Padre Cura de Estepona" loading="lazy" width="894" height="876">
+      </figure>
+      <div>
+        <p class="eyebrow" data-i18n="about.eyebrow">Nuestra historia</p>
+        <h2 id="ab-t" data-i18n="about.title">Del amor entre fogones nació este sueño</h2>
+        <p data-i18n="about.p1">Somos Pablo y Ayelen. Después de años en reconocidas cadenas hoteleras y restaurantes de alto nivel, decidimos montar nuestro propio rincón en Estepona.</p>
+        <p data-i18n="about.p2">Un lugar donde lo importante es comer bien y sentirse como en casa: servicio cercano, cocina honesta, producto fresco y de temporada… y la ilusión servida en cada plato.</p>
+        <p class="sign">Pablo &amp; Ayelen</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERÍA -->
+  <section class="sec galeria" id="galeria" aria-labelledby="gal-t">
+    <div class="wrap">
+      <header class="sec__head"><p class="eyebrow" data-i18n="gal.eyebrow">Galería</p><h2 id="gal-t" data-i18n="gal.title">Mucho arte y terraceo</h2></header>
+      <div class="gal">
+        <img src="img/terraza.webp" alt="Terraza del restaurante llena de gente por la noche" loading="lazy" width="894" height="876" class="gal--big">
+        <img src="img/secreto.webp" alt="Secreto ibérico a la parrilla con patatas fritas y chimichurri" loading="lazy" width="800" height="800">
+        <img src="img/interior2.webp" alt="Comensales en el comedor interior" loading="lazy" width="400" height="284">
+        <img src="img/ensalada-aguacate.webp" alt="Ensalada de aguacate a la parrilla" loading="lazy" width="800" height="800">
+        <img src="img/chocotorta.webp" alt="Chocotorta con frambuesas" loading="lazy" width="800" height="800">
+        <img src="img/interior1.webp" alt="Comedor interior luminoso" loading="lazy" width="400" height="284">
+        <img src="img/croquetas.webp" alt="Croquetas de rabo sobre ensalada" loading="lazy" width="800" height="800">
+        <img src="img/terraza2.webp" alt="Terraza exterior del restaurante de día" loading="lazy" width="400" height="284">
+        <img src="img/empanada.webp" alt="Empanada argentina recién horneada" loading="lazy" width="800" height="800">
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section class="sec contacto" id="contacto" aria-labelledby="co-t">
+    <div class="wrap contacto__grid">
+      <div>
+        <p class="eyebrow" data-i18n="co.eyebrow">Ven a vernos</p>
+        <h2 id="co-t" data-i18n="co.title">Horario y ubicación</h2>
+        <table class="hours" id="hours"></table>
+        <address>
+          <p><strong>Cam. del Padre Cura, 8</strong><br>29680 Estepona, Málaga</p>
+          <p><a href="tel:+34603941418">+34 603 94 14 18</a><br><a href="mailto:hola@restauranteabanico.es">hola@restauranteabanico.es</a></p>
+        </address>
+        <p class="social">
+          <a href="https://www.instagram.com/abanicoestepona/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.facebook.com/people/Abanico-Estepona/61558579414152/" target="_blank" rel="noopener">Facebook</a>
+        </p>
+      </div>
+      <div class="map">
+        <iframe title="Mapa: Restaurante Abanico, Cam. del Padre Cura 8, Estepona" src="https://www.google.com/maps?q=Restaurante+Abanico,+Cam.+del+Padre+Cura+8,+29680+Estepona&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <img src="img/logo-footer.webp" alt="Abanico Estepona" width="160" height="71" loading="lazy">
+    <p>© Restaurante Abanico · Estepona</p>
+    <p class="credit">Propuesta de diseño web realizada por Marco Carro Peyper · <a href="mailto:mcarropeyper@gmail.com">mcarropeyper@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="mbar">
+  <a href="#reservar" class="btn btn--primary" data-i18n="cta.book">Reservar mesa</a>
+</div>
+<a class="wa" href="https://wa.me/34603941418?text=Hola%2C%20quer%C3%ADa%20reservar%20una%20mesa" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>
+</a>
+
+<script src="app.js"></script>
+</body>
+</html>
