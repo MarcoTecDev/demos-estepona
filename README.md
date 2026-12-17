@@ -123,3 +123,13 @@ Cuatro webs de demostración, una por carpeta. Cada carpeta es independiente: ti
 > ⚠️ **Créditos de Netlify:** en el plan gratuito por créditos, cada publicación en producción gasta créditos. Si se agotan, **se pausan todas las webs de la cuenta, incluida tu web actual**. Publica cada demo **una sola vez y ya terminada**: revisa antes los cambios en local (abriendo `index.html` o con `python3 -m http.server` dentro de la carpeta).
 
 **Alternativa sin créditos:** Cloudflare Pages también acepta subir una carpeta (Workers & Pages → Create → Pages → Upload assets).
+
+---
+
+## Extra: ordenador en 3D (`ordenador/`)
+
+Página interactiva para la jornada de puertas abiertas del ciclo de DAW: un ordenador de sobremesa en 3D que se gira, se desmonta y se enciende para ver qué falla si falta alguna pieza.
+
+- `ordenador/index.html`: versión sencilla para tablet y móvil (la que abre el QR).
+- `ordenador/portatil.html`: versión completa para el portátil.
+- `ordenador/piezas.js`: modelos 3D del procesador, disipador, RAM, SSD y fuente, de «Computer Components» de crimsonfalcon en Sketchfab (licencia CC BY 4.0).

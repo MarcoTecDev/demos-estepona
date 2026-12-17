@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Ordenador para tablet</title>
+<meta name="claude:search" content="Versión sencilla para tablet de un ordenador de sobremesa en 3D: se gira con el dedo, se desmonta en círculo y cada pieza se toca para ver una explicación corta en una tarjeta. Tiene botones grandes para encender el ordenador (solo arranca si todo está conectado), desmontarlo y montarlo paso a paso. Pensada para pasarla de mano en mano en una jornada de puertas abiertas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#4fb3e8,#0b1726);
+--sky1:light-dark(#d4eefb,#16304f);--sky2:light-dark(#4fb3e8,#0b1726);
+--panel:light-dark(#ffffff,#122138);--ink:light-dark(#10223a,#eaf2fb);--soft:light-dark(#4a5d75,#a9bdd4);
+--line:light-dark(#dbe6f0,#24385a);--acc:#ff7a1a;--chip:light-dark(#eef5fb,#1a2d4a);--ok:#1f9d55;--bad:#d93b2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--sky1)}
+h1{font:700 clamp(22px,3.2vw,32px)/1.05 Outfit,system-ui,sans-serif;margin:0;flex:1}
+h1 small{display:block;font:500 14px/1.3 Inter,sans-serif;color:var(--soft);margin-top:3px}
+button{font:600 16px/1.1 Inter,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:14px;min-height:48px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button.on{border-color:var(--acc);color:var(--acc)}
+#stage{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden;touch-action:none}
+#c{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:600 20px Outfit,sans-serif;color:var(--soft)}
+#hint{position:absolute;right:14px;top:14px;background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500;box-shadow:0 4px 18px #0002;transition:opacity .5s;pointer-events:none;max-width:calc(100% - 230px)}
+#lbls{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-50%);background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:5px 12px;font:600 14px Inter,sans-serif;white-space:nowrap;pointer-events:auto;cursor:pointer;transition:opacity .3s;box-shadow:0 3px 10px #0002}
+.lbl.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+/* monitor */
+#mon{position:absolute;left:14px;top:14px;transition:opacity .3s;width:clamp(170px,24vw,260px);pointer-events:none}
+#scr{aspect-ratio:16/9;background:#05070a;border:7px solid #1b1f26;border-radius:8px;overflow:hidden;position:relative;box-shadow:0 8px 24px #0004;font:600 11px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#cfd6df}
+#mon .stand{width:26%;height:12px;margin:0 auto;background:#1b1f26;border-radius:0 0 6px 6px}
+#mon .cap{font:600 12px Inter,sans-serif;color:var(--soft);text-align:center;margin-top:4px}
+#scr .ns{position:absolute;inset:0;display:grid;place-items:center;color:#8a94a3;font:600 13px Inter,sans-serif}
+#scr .ns span{border:1px solid #444c58;padding:4px 10px;border-radius:4px;background:#0d1117}
+#scr .bios{position:absolute;inset:0;background:#0a1630;padding:8px;color:#d8e2f0;font-size:10px}
+#scr .bios b{color:#ffd23f}
+#scr .desk{position:absolute;inset:0;background:linear-gradient(135deg,#ff7a1a,#c2410c 40%,#1e3a8a);display:grid;place-items:center;text-align:center;color:#fff;font:700 15px/1.2 Outfit,sans-serif}
+#scr .desk i{position:absolute;left:0;right:0;bottom:0;height:14%;background:#0009;font:500 10px Inter,sans-serif;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;font-style:normal}
+#scr .spin{width:22px;height:22px;border:3px solid #fff4;border-top-color:#fff;border-radius:50%;animation:r 1s linear infinite;margin:6px auto 0}
+@keyframes r{to{transform:rotate(1turn)}}
+#msg{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:var(--panel);color:var(--ink);border-radius:16px;padding:12px 16px 12px 52px;box-shadow:0 8px 28px #0003;font-size:16px;line-height:1.4;border:2px solid var(--line)}
+#msg::before{content:"";position:absolute;left:16px;top:14px;width:22px;height:22px;border-radius:50%;background:var(--soft)}
+#msg.ok{border-color:var(--ok)}#msg.ok::before{background:var(--ok)}
+#msg.bad{border-color:var(--bad)}#msg.bad::before{background:var(--bad)}
+#msg.warn{border-color:var(--acc)}#msg.warn::before{background:var(--acc)}
+#msg b{display:block;font:700 18px/1.2 Outfit,sans-serif;margin-bottom:2px}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+#bar button{pointer-events:auto;box-shadow:0 4px 14px #0002}
+#bp{display:flex;align-items:center;gap:10px;background:#1f9d55;color:#fff;border-color:#1f9d55;font-size:19px;font-weight:700;padding:12px 26px;animation:pw 1.8s infinite}
+#bp svg{width:24px;height:24px}
+#bp.lit{background:#d93b2b;border-color:#d93b2b;animation:none}
+@keyframes pw{0%{box-shadow:0 0 0 0 #1f9d55b0}70%{box-shadow:0 0 0 16px #1f9d5500}100%{box-shadow:0 0 0 0 #1f9d5500}}
+@media (prefers-reduced-motion:reduce){#bp{animation:none}}
+aside{background:var(--panel);border-top:2px solid var(--line);display:flex;flex-direction:column;max-height:46vh;padding-bottom:env(safe-area-inset-bottom,0px)}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;flex:none}
+#chips button{flex:none;min-height:44px;padding:8px 14px;background:var(--chip);border-color:transparent;font-size:15px;display:flex;align-items:center;gap:8px}
+#chips button i{width:12px;height:12px;border-radius:50%;display:inline-block}
+#chips button.out{border:2px dashed var(--soft);background:transparent;color:var(--soft)}
+#chips button.sel{border:2px solid var(--acc);background:var(--panel);color:var(--ink)}
+#info{overflow-y:auto;padding:4px 20px 18px}
+#stp{font:600 14px Inter,sans-serif;color:var(--acc)}
+#info h2{font:700 clamp(26px,3vw,34px)/1.05 Outfit,sans-serif;margin:4px 0 6px}
+.big{font:600 19px/1.35 Outfit,sans-serif;color:var(--acc);margin:0 0 12px}
+#acts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+#acts button{flex:1 1 140px}
+.st{display:inline-block;font:600 13px Inter,sans-serif;padding:3px 10px;border-radius:999px;margin-bottom:8px;background:#1f9d5522;color:var(--ok)}
+.st.out{background:#d93b2b1f;color:var(--bad)}
+dl{margin:0;display:grid;gap:10px}
+dt{font-weight:600;font-size:14px;color:var(--soft)}
+dd{margin:0;font-size:17px;line-height:1.5}
+#info .cred,#iinfo .cred{font-size:13px;color:var(--soft);margin:14px 0 0}#iinfo .cred{color:#a9bdd4}
+#nav{display:flex;gap:10px;padding:0 20px 16px;flex:none}
+#nav button{flex:1}
+/* visor */
+#insp{position:fixed;inset:0;z-index:8;background:radial-gradient(circle at 40% 40%,#1c3557,#081120);display:grid;grid-template-rows:minmax(0,1fr) auto;color:#eaf2fb}
+#ic{width:100%;height:100%;display:block;touch-action:none}
+#iinfo{background:#0d1a2ccc;padding:16px max(20px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));max-height:42vh;overflow-y:auto}
+#iinfo h2{font:700 30px/1.05 Outfit,sans-serif;margin:0 0 4px}
+#iinfo .big{margin-bottom:10px}
+#iinfo ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:16px}
+#iinfo li b{color:#ffb27a}
+#ix{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));background:#fff;color:#10223a;border:0}
+#ihint{position:absolute;left:16px;top:calc(22px + env(safe-area-inset-top,0px));font-size:14px;color:#a9bdd4}
+@media (min-width:820px) and (orientation:landscape){
+ #app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr)}
+ header{grid-column:1/-1}
+ aside{grid-row:2;grid-column:2;max-height:none;border-top:0;border-left:2px solid var(--line)}
+ #chips{flex-wrap:wrap;overflow:visible}
+ #insp{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:1fr}
+ #iinfo{max-height:none;display:flex;flex-direction:column;justify-content:center}
+}
+@media (max-width:560px){h1 small{display:none}#bar button{padding:10px 12px;font-size:15px}#hint{display:none}#msg{bottom:130px}}
+#qm{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:9;padding:16px}
+#qm .card{background:#fff;color:#10223a;border-radius:24px;padding:24px;text-align:center;max-width:340px;width:100%}
+#qm h3{font:700 26px/1.1 Outfit,sans-serif;margin:0 0 14px}
+#qr{display:grid;place-items:center;min-height:240px}
+#qr img,#qr canvas{width:240px;height:240px}
+#qm p{color:#4a5d75;margin:12px 0;font-size:15px;overflow-wrap:anywhere}
+#qm button{background:#10223a;color:#fff;border:0;width:100%}
+/* ===== tablet: 3D a la izquierda, panel fijo a la derecha; nada se superpone ===== */
+#app{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);height:100%}
+#stage{position:relative;grid-row:1;grid-column:1}
+#side{grid-row:1;grid-column:2;position:relative;display:flex;flex-direction:column;min-height:0;height:100%;max-height:none;background:var(--panel);border:0;border-left:2px solid var(--line);border-radius:0;box-shadow:none;width:auto;padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+#side header{grid-column:auto;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px;background:none}
+#side h1{font-size:21px;line-height:1.15}
+#bq{min-height:44px;padding:8px 12px}
+#body{flex:1;min-height:0;overflow-y:auto;padding:4px 16px 14px;display:flex;flex-direction:column;gap:12px}
+#msg{position:relative;transform:none;left:auto;bottom:auto;width:auto;box-shadow:none;font-size:15px;padding:12px 14px 12px 46px}
+#msg::before{left:14px;top:14px}
+#msg button{width:100%;margin-top:10px}
+#mon{position:static;width:min(100%,270px);align-self:center;pointer-events:auto;opacity:1!important}
+#scr{border-width:6px;font-size:12px}
+#chk{grid-template-columns:1fr 1fr;box-shadow:none;border:2px solid var(--line);margin-top:10px}
+#info{padding:0;overflow:visible}
+.hh{font:700 26px/1.1 Outfit,sans-serif;margin:2px 0 4px}
+.sub{margin:0 0 12px;color:var(--soft);font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button{min-height:58px;display:flex;align-items:center;gap:10px;text-align:left;font-size:15px;line-height:1.2;padding:8px 12px;background:var(--chip);border-color:transparent}
+.grid button i{width:14px;height:14px;border-radius:50%;flex:none}
+.grid button.out{background:transparent;border:2px dashed var(--soft);color:var(--soft)}
+#cx{min-height:44px;padding:8px 14px;margin-bottom:10px;font-size:15px}
+#info h2{font-size:28px;margin-top:0}
+#info .big{font-size:19px}
+#info dd{font-size:17px}
+#acts{flex-direction:column}
+#acts button{flex:none;min-height:54px;font-size:17px}
+#nav{padding:0 16px 10px}
+#nav button{min-height:56px;font-size:17px}
+#bar{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px 16px;border-top:2px solid var(--line);pointer-events:auto}
+#bar button{min-height:66px;font-size:16px;line-height:1.15;padding:8px 6px;box-shadow:none;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+#bar #bp{grid-column:1/-1;flex-direction:row;min-height:78px;font-size:22px;gap:12px}
+#bar #bp svg{width:28px;height:28px}
+@media (orientation:portrait){
+ #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ #side{grid-row:2;grid-column:1;height:auto;max-height:52vh;border-left:0;border-top:2px solid var(--line)}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #mon{width:100%;display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
+ #mon #chk{margin-top:0}
+}
+@media (max-width:600px){.grid{grid-template-columns:1fr 1fr}#side h1{font-size:18px}}
+#chk{margin-top:8px;background:var(--panel);border-radius:12px;padding:8px 10px;box-shadow:0 8px 24px #0003;display:grid;gap:2px;font:600 13px/1.2 Inter,sans-serif;color:var(--soft)}
+#chk div{display:flex;align-items:center;gap:8px;min-height:22px}
+#chk i{width:18px;height:18px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--line);font:700 12px/1 Inter,sans-serif;font-style:normal;color:#fff}
+#chk .run{color:var(--ink)}#chk .run i{background:var(--acc);animation:pu .5s infinite alternate}
+#chk .ok{color:var(--ink)}#chk .ok i{background:var(--ok)}#chk .ok i::after{content:"✓"}
+#chk .bad{color:var(--bad);font-weight:700}#chk .bad i{background:var(--bad)}#chk .bad i::after{content:"✕"}
+@keyframes pu{to{opacity:.35;transform:scale(.8)}}
+#scr .bp{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:8px}
+#scr .bp span{font:800 14px Outfit,sans-serif;color:#ffd23f;animation:bp 1.4s infinite}
+#scr .bp span:nth-child(2){animation-delay:.65s}#scr .bp span:nth-child(3){animation-delay:1.3s}
+@keyframes bp{0%,100%{opacity:.15;transform:scale(.9)}20%{opacity:1;transform:scale(1.15)}}
+#scr .heat{position:absolute;inset:0;background:#0a1630;display:flex;align-items:center;gap:12px;padding:8px 14px}
+#scr .th{width:18px;height:84%;border-radius:10px;background:#1e2a44;position:relative;overflow:hidden;border:2px solid #cfd6df;flex:none}
+#scr .th b{position:absolute;left:0;right:0;bottom:0;height:10%;background:hsl(120 85% 50%)}
+#scr .tv{font:800 32px/1 Outfit,sans-serif;color:#fff}
+#scr .tv small{display:block;font:600 13px/1.2 Inter,sans-serif;color:#a9bdd4;margin-top:4px}
+#scr .tv.hot{color:#ff5a3c;animation:pu .25s infinite alternate}#scr .tv.hot small{color:#ffd23f}
+@media (prefers-reduced-motion:reduce){#chk .run i,#scr .bp span,#scr .tv.hot{animation:none}}
+#bf{min-height:44px;width:48px;padding:0;display:grid;place-items:center;flex:none}#bf svg{width:22px;height:22px}
+header #bf+#bq{margin-left:0}
+/* ayuda de gestos sobre el 3D: cada consejo se apaga al hacer ese gesto */
+#gest{position:absolute;inset:0;pointer-events:none;z-index:2;transition:opacity .5s}
+#gest.off{opacity:0}
+#gest .orbit{position:absolute;left:50%;transform:translateX(-50%);bottom:118px;width:min(72%,560px);height:84px;overflow:visible;transition:opacity .5s}
+#gest .oa{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-dasharray:18 14;animation:od 1.2s linear infinite;filter:drop-shadow(0 2px 3px #0005)}
+#gest .oh{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #0005)}
+@keyframes od{to{stroke-dashoffset:-32}}
+#gest .gcard{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:20px;background:#10223ae8;color:#fff;border-radius:18px;padding:10px 20px 12px;box-shadow:0 8px 26px #0004}
+#gest .g{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 14px/1.2 Inter,sans-serif;text-align:center;width:118px;transition:opacity .4s}
+#gest .g.done{opacity:.25}
+#gest .g svg{width:64px;height:40px;overflow:visible}
+#gest .ar{fill:none;stroke:#a9d8f5;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#gest .f{fill:#ff7a1a;stroke:#fff;stroke-width:2}
+#gest .rot{animation:gr 1.8s ease-in-out infinite}
+@keyframes gr{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
+#gest .p1{animation:p1 1.6s ease-in-out infinite}#gest .p2{animation:p2 1.6s ease-in-out infinite}
+@keyframes p1{0%,100%{transform:translate(4px,-4px)}50%{transform:translate(-8px,8px)}}
+@keyframes p2{0%,100%{transform:translate(-4px,4px)}50%{transform:translate(8px,-8px)}}
+#gest .rg{fill:none;stroke:#fff;stroke-width:2;transform-origin:32px 20px;animation:rg 1.4s ease-out infinite}
+@keyframes rg{0%{transform:scale(1);opacity:1}100%{transform:scale(2.6);opacity:0}}
+@media (max-width:560px){#gest .gcard{gap:8px;padding:8px 10px}#gest .g{width:92px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){#gest *{animation:none!important}}
+</style>
+
+<div id="app">
+ <div id="stage">
+  <div id="load">Cargando el ordenador en 3D…</div>
+  <canvas id="c"></canvas>
+  <div id="lbls"></div>
+  <div id="gest" aria-hidden="true">
+   <svg class="orbit" viewBox="0 0 400 80"><path class="oa" d="M24 18 A176 42 0 0 0 376 18"/><path class="oh" d="M362 4 L380 20 L356 26"/></svg>
+   <div class="gcard">
+    <div class="g" data-g="rot"><svg viewBox="0 0 64 40"><path class="ar" d="M10 20 H54 M16 14 L10 20 L16 26 M48 14 L54 20 L48 26"/><circle class="f rot" cx="32" cy="20" r="7"/></svg><span>Desliza un dedo para girar</span></div>
+    <div class="g" data-g="zoom"><svg viewBox="0 0 64 40"><path class="ar" d="M20 30 L12 38 M12 31 V38 H19 M44 10 L52 2 M45 2 H52 V9"/><circle class="f p1" cx="27" cy="24" r="6"/><circle class="f p2" cx="37" cy="16" r="6"/></svg><span>Pellizca con dos dedos para acercar</span></div>
+    <div class="g" data-g="tap"><svg viewBox="0 0 64 40"><circle class="rg" cx="32" cy="20" r="7"/><circle class="f" cx="32" cy="20" r="7"/></svg><span>Toca una pieza para verla</span></div>
+   </div>
+  </div>
+  <div id="hint" hidden></div>
+ </div>
+ <aside id="side">
+  <header>
+   <h1>¿Qué hay dentro de un ordenador?</h1>
+   <button id="bf" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+   <button id="bq" aria-label="Mostrar código QR">QR</button>
+  </header>
+  <div id="body">
+   <div id="msg" hidden></div>
+   <div id="mon" hidden><div id="scr"></div></div>
+   <div id="info"></div>
+   <div id="chips" hidden></div>
+  </div>
+  <div id="nav" hidden><button id="pv">Anterior</button><button id="nx" class="main">Siguiente</button></div>
+  <div id="bar">
+   <button id="bp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><span>Encender</span></button>
+   <button id="bx" class="main">Desmontar todo</button>
+   <button id="bs">Paso a paso</button>
+   <button id="ba" hidden>Girar</button>
+  </div>
+ </aside>
+</div>
+
+<div id="insp" hidden>
+ <canvas id="ic"></canvas>
+ <div id="ihint">Gira la pieza con el dedo · Pellizca para acercarte</div>
+ <button id="ix">Cerrar</button>
+ <div id="iinfo"></div>
+</div>
+
+<div id="qm" hidden><div class="card">
+ <h3>Llévatelo en el móvil</h3>
+ <div id="qr"></div>
+ <p>Apunta con la cámara del móvil al código</p>
+ <button id="qc">Cerrar</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const SHARE_URL='https://marcotecdev.github.io/demos-estepona/ordenador/';
+const PIECES=[
+ {id:'caja',name:'Caja o torre',col:'#5b6b80',tag:'El esqueleto: protege y sujeta todo.',
+  what:'Es la carcasa donde se atornillan todas las piezas. Las protege de golpes y polvo y organiza el aire: entra fresco por delante y sale caliente por detrás.',
+  mount:'Es lo primero que se prepara: se quita el panel de cristal y se colocan los separadores donde irá la placa base.',
+  fact:'Los ventiladores delanteros no son decoración: sin buena corriente de aire, las piezas se calientan y el ordenador va más lento.',
+  parts:[['Panel de cristal','para ver el interior'],['Ventiladores delanteros','meten aire fresco'],['Ventilador trasero','saca el aire caliente'],['Botón de encendido','arriba, junto a los USB'],['Ranuras traseras','por donde asoman las salidas de la gráfica']]},
+ {id:'placa',name:'Placa base',col:'#1f7a55',tag:'La ciudad con calles: todo se conecta aquí.',
+  what:'Es la placa grande donde se enchufan todas las demás piezas. Por sus pistas de cobre, como calles de una ciudad, viajan los datos entre el procesador, la memoria, la gráfica y el disco.',
+  mount:'Se atornilla a la caja alineando los puertos traseros con el hueco. Truco real: el procesador, el disipador y la RAM se suelen poner en la placa antes de meterla en la caja, que hay más espacio.',
+  fact:'Tiene varias capas de pistas una encima de otra, como una ciudad con calles en varios pisos.',
+  parts:[['Zócalo','donde va el procesador'],['Ranuras DIMM','para la memoria RAM'],['Ranura PCIe','la larga, para la gráfica'],['Conector de 24 pines','la corriente principal que llega de la fuente'],['Disipadores VRM','enfrían la zona que da corriente al procesador'],['Puertos traseros','USB, red y audio']]},
+ {id:'cpu',name:'Procesador (CPU)',col:'#c9ccd1',tag:'El cerebro: piensa y hace los cálculos.',
+  what:'Ejecuta las instrucciones de todos los programas. Cada clic, cada tecla y cada vídeo pasa por él. Cuanto más rápido es, antes responde el ordenador.',
+  mount:'Se coloca en su zócalo alineando el triángulo dorado de una esquina. Entra solo, sin hacer fuerza. Si hay que apretar, algo va mal.',
+  fact:'Su velocidad se mide en gigahercios: 4 GHz son 4.000 millones de ciclos por segundo.',
+  parts:[['Tapa metálica (IHS)','protege el chip y reparte el calor'],['Contactos dorados','por debajo: cientos de puntos de conexión'],['Triángulo dorado','indica hacia dónde se coloca']]},
+ {id:'disipador',name:'Disipador',col:'#4fb3e8',tag:'El aire acondicionado del cerebro.',
+  what:'El procesador se calienta muchísimo al trabajar. El disipador absorbe ese calor por su base de metal, lo reparte por sus aletas y el ventilador sopla aire entre ellas para llevárselo.',
+  mount:'Antes de ponerlo se echa una gota de pasta térmica sobre el procesador, para que el calor pase bien de uno a otro.',
+  fact:'Sin disipador, el procesador se protege solo: se apaga en pocos segundos para no quemarse. ¡Pruébalo con el botón de encender!',
+  parts:[['Base de metal','toca el procesador (con pasta térmica en medio)'],['Aletas de aluminio','cuantas más, más superficie para soltar el calor'],['Ventilador','sopla aire entre las aletas']]},
+ {id:'ram',name:'Memoria RAM',col:'#ff7a1a',tag:'La mesa de trabajo: lo que estás usando ahora.',
+  what:'Guarda los programas y archivos que tienes abiertos en este momento, para que el procesador los tenga a mano. Es muy rápida, pero se borra al apagar.',
+  mount:'Se empuja recta en su ranura hasta que las pestañas de los lados hacen clic. Tiene una muesca para que solo entre en un sentido.',
+  fact:'Sin RAM el ordenador no arranca: la placa pita para avisar. ¡Sácala y dale a encender!',
+  parts:[['Chips de memoria','los cuadraditos negros'],['Contactos dorados','entran en la ranura de la placa']]},
+ {id:'ssd',name:'Disco SSD',col:'#1fb59a',tag:'El armario: guarda todo aunque apagues.',
+  what:'Es el almacenamiento: aquí viven el sistema operativo, tus programas, fotos y juegos. A diferencia de la RAM, no se borra al apagar.',
+  mount:'Se atornilla en su sitio y se conecta con dos cables: uno de datos a la placa y otro de corriente a la fuente.',
+  fact:'No tiene piezas que se muevan, por eso es mucho más rápido y resistente que los discos duros antiguos, que tenían un disco girando dentro.',
+  parts:[['Memoria flash','dentro de la carcasa, guarda los datos'],['Conector SATA de datos','el pequeño'],['Conector SATA de corriente','el largo']]},
+ {id:'grafica',name:'Tarjeta gráfica (GPU)',col:'#6a4cff',tag:'El artista: dibuja lo que ves en pantalla.',
+  what:'Crea las imágenes que salen por el monitor. Es clave para videojuegos, edición de vídeo, diseño 3D e inteligencia artificial.',
+  mount:'Va en la ranura larga (PCIe) hasta que hace clic. Luego se atornilla a la caja y se le conecta su cable de corriente.',
+  fact:'Es casi un mini ordenador: tiene su propio chip, su propia memoria y sus propios ventiladores.',
+  parts:[['Tres ventiladores','enfrían el chip gráfico'],['Conector PCIe dorado','por aquí habla con la placa'],['Conector de 8 pines','su propia corriente'],['Salidas de vídeo','HDMI y DisplayPort, en la chapa'],['Placa trasera','refuerza y protege']]},
+ {id:'fuente',name:'Fuente de alimentación',col:'#ffd23f',tag:'El corazón: reparte la energía a todo.',
+  what:'Convierte la electricidad del enchufe (230 voltios de corriente alterna) en la corriente continua de poco voltaje que necesitan las piezas, y la reparte por sus cables.',
+  mount:'Se atornilla en la parte de abajo de la caja. Regla de oro: antes de tocar nada dentro, desenchufar el ordenador.',
+  fact:'Sus voltajes principales son 12, 5 y 3,3 voltios. Una fuente mala puede estropear todas las demás piezas.',
+  parts:[['Ventilador','la mantiene fresca'],['Enchufe e interruptor','por detrás'],['Conectores','por delante, para los cables'],['Etiqueta','dice su potencia: 750 W']]}
+];
+const ORDER=['caja','fuente','placa','cpu','disipador','ram','ssd','grafica'];
+const MOV=ORDER.slice(1);
+const CHILD={placa:['cpu','disipador','ram','grafica'],cpu:['disipador']};
+const PARENT={cpu:'placa',disipador:'cpu',ram:'placa',grafica:'placa'};
+const byId=Object.fromEntries(PIECES.map(p=>[p.id,p]));
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+$('#chips').innerHTML=PIECES.map(p=>`<button data-id="${p.id}"><i style="background:${p.col}"></i>${p.name}</button>`).join('');
+$('#lbls').innerHTML=PIECES.map(p=>`<div class="lbl" data-id="${p.id}">${p.name}</div>`).join('');
+
+if(!window.THREE||!THREE.OrbitControls){$('#load').textContent='No se pudo cargar el 3D. Revisa la conexión a internet.';}
+else start();
+
+function start(){
+$('#load').remove();
+const canvas=$('#c'),stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+let DPR=1;renderer.setPixelRatio(DPR);
+renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
+const scene=new THREE.Scene();
+let envTex=null;
+if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(renderer);envTex=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;scene.environment=envTex}
+const camera=new THREE.PerspectiveCamera(36,1,.1,200);
+const HOME=new THREE.Vector3(6.6,2.7,7.4);
+camera.position.copy(HOME);
+const controls=new THREE.OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.enablePan=false;
+let idleT=null;controls.addEventListener('start',()=>{controls.autoRotate=false;clearTimeout(idleT)});controls.addEventListener('end',()=>{clearTimeout(idleT);if(!reduce)idleT=setTimeout(()=>controls.autoRotate=true,9000)});
+controls.minDistance=2.5;controls.maxDistance=24;controls.autoRotate=!reduce;controls.autoRotateSpeed=1;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x5a6d86,envTex?.15:.8));
+const sun=new THREE.DirectionalLight(0xffffff,envTex?1.1:1);sun.position.set(6,10,7);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0004;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});scene.add(sun);
+/* sombra falsa (barata) bajo la caja, en vez de sombras reales */
+const blobT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(5.2,7),new THREE.MeshBasicMaterial({map:blobT,transparent:true,depthWrite:false}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-2.42;floor.receiveShadow=true;scene.add(floor);
+
+/* ---------- helpers ---------- */
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.2,roughness:.6,envMapIntensity:.45},o));
+const M={metal:o=>mat('#26407e',Object.assign({metalness:.4,roughness:.55},o))};
+const mesh=(g,m)=>{const x=new THREE.Mesh(g,m);x.castShadow=true;x.receiveShadow=true;return x};
+const box=(w,h,d,c,o)=>mesh(new THREE.BoxGeometry(w,h,d),c&&c.isMaterial?c:mat(c,o));
+const rbox=(w,h,d,r,c,o)=>THREE.RoundedBoxGeometry?mesh(new THREE.RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2,h/2,d/2)*.999),c&&c.isMaterial?c:mat(c,o)):box(w,h,d,c,o);
+const cyl=(r,h,c,o,seg=24)=>mesh(new THREE.CylinderGeometry(r,r,h,seg),c&&c.isMaterial?c:mat(c,o));
+const at=(m,x,y,z,rx=0,ry=0,rz=0)=>{m.position.set(x,y,z);m.rotation.set(rx,ry,rz);return m};
+function tex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x,w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+const plane=(w,h,t,o={})=>mesh(new THREE.PlaneGeometry(w,h),mat('#fff',Object.assign({map:t,roughness:.5},o)));
+const rgbMats=[];
+const rgbMat=()=>{const m=mat('#222',{emissive:'#ff7a1a',emissiveIntensity:.05,roughness:.3});m.userData.rgb=true;m.userData.h=(rgbMats.length*.17)%1;rgbMats.push(m);return m};
+const R=(a,b)=>a+Math.random()*(b-a);
+
+/* texturas */
+const pcbT=tex(1024,1024,(x,w,h)=>{x.fillStyle='#0f3b2a';x.fillRect(0,0,w,h);
+ for(let i=0;i<420;i++){x.strokeStyle=`rgba(${R(90,150)|0},${R(170,210)|0},${R(120,160)|0},${R(.18,.4)})`;x.lineWidth=R(1,3);
+  let px=R(0,w),py=R(0,h);x.beginPath();x.moveTo(px,py);for(let k=0;k<4;k++){const d=R(20,160);const dir=(Math.random()*4|0);
+   if(dir===0)px+=d;else if(dir===1)py+=d;else if(dir===2){px+=d*.7;py+=d*.7}else{px-=d*.7;py+=d*.7}x.lineTo(px,py)}x.stroke();
+  x.fillStyle='#c9a64a';x.beginPath();x.arc(px,py,R(1.5,3),0,7);x.fill()}
+ x.fillStyle='#e8efe9';x.font='bold 22px sans-serif';[['PCIe x16',300,700],['DIMM A1',780,260],['CPU',480,250],['ATX 24P',900,520],['M.2',360,540],['SATA',880,760]].forEach(([t,a,b])=>x.fillText(t,a,b))});
+const meshT=tex(128,128,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#000';for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.beginPath();x.arc(16+i*32+(j%2)*16,16+j*32,11,0,7);x.fill()}});
+meshT.encoding=THREE.LinearEncoding;meshT.wrapS=meshT.wrapT=THREE.RepeatWrapping;meshT.repeat.set(7,15);
+const cpuT=tex(512,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#e4e7eb');g.addColorStop(.5,'#b9bec6');g.addColorStop(1,'#d7dbe0');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.fillStyle='#4a515c';x.font='bold 52px sans-serif';x.textAlign='center';x.fillText('PROCESADOR',w/2,h/2-20);x.font='34px sans-serif';x.fillText('8 núcleos · 4,5 GHz',w/2,h/2+34);
+ x.fillStyle='#c9a64a';x.beginPath();x.moveTo(20,20);x.lineTo(70,20);x.lineTo(20,70);x.fill()});
+const padT=tex(512,512,(x,w,h)=>{x.fillStyle='#1d5e36';x.fillRect(0,0,w,h);x.fillStyle='#d9b45a';for(let i=0;i<32;i++)for(let j=0;j<32;j++)if(!(i>11&&i<20&&j>11&&j<20)){x.beginPath();x.arc(10+i*15.7,10+j*15.7,4.2,0,7);x.fill()}});
+const label=(lines,bg,fg,w=512,h=256)=>tex(w,h,(x)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.textAlign='center';lines.forEach(([t,s,y])=>{x.font=`bold ${s}px sans-serif`;x.fillText(t,w/2,y)})});
+const ramT=label([['DDR5 · 16 GB',58,110],['4800 MHz',40,170]],'#2b3240','#e8eef5');
+const ssdT=label([['SSD',120,250],['1 TB',64,350],['SATA',48,420]],'#0b1726','#7ff0d6',380,512);
+const psuT=label([['FUENTE DE ALIMENTACIÓN',34,70],['750 W',96,165],['230 V ~ 50 Hz',30,220]],'#ffd23f','#10223a');
+const gpuT=label([['GRÁFICA',120,150]],'#22262e','#c7ced6',1024,205);
+const coolT=label([['DISIPADOR',56,150]],'#1d232c','#c7ced6',512,256);
+const bpT=tex(256,740,(x,w,h)=>{x.fillStyle='#2b3038';x.fillRect(0,0,w,h);x.strokeStyle='#3c434d';x.lineWidth=5;for(let i=-10;i<30;i++){x.beginPath();x.moveTo(0,i*40);x.lineTo(w,i*40+90);x.stroke()}});
+
+/* ventilador */
+function fan(size,{blade='#2a2f38',frame='#15191f',rgb=false,square=true}={}){
+ const g=new THREE.Group(),r=size/2,fm=mat(frame,{roughness:.5});
+ if(square){const t=.07,d=.12;
+  g.add(at(box(size,t,d,fm),0,r-t/2,0));g.add(at(box(size,t,d,fm),0,-r+t/2,0));
+  g.add(at(box(t,size,d,fm),-r+t/2,0,0));g.add(at(box(t,size,d,fm),r-t/2,0,0));
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>g.add(at(box(r*.32,r*.32,d,fm),a*(r-r*.16),b*(r-r*.16),0,0,0,Math.PI/4)))}
+ const ring=mesh(new THREE.TorusGeometry(r*.93,.022,10,48),rgb?rgbMat():fm);g.add(ring);
+ if(rgb){const ring2=mesh(new THREE.TorusGeometry(r*.3,.02,8,32),ring.material);ring2.position.z=.05;g.add(ring2)}
+ const hub=at(cyl(r*.27,.1,frame),0,0,0,Math.PI/2);g.add(hub);
+ const st=at(cyl(r*.2,.01,'#3a414c',{metalness:.6}),0,0,.055,Math.PI/2);g.add(st);
+ const bl=new THREE.Group(),bm=mat(blade,{roughness:.45,transparent:rgb,opacity:rgb?.85:1});
+ for(let i=0;i<9;i++){const pv=new THREE.Group();pv.rotation.z=i*Math.PI*2/9;
+  const b=mesh(new THREE.BoxGeometry(r*.64,r*.3,.012),bm);b.position.x=r*.58;b.rotation.set(.55,0,.25);pv.add(b);bl.add(pv)}
+ bl.userData.spin=true;g.add(bl);return g;
+}
+
+/* piezas */
+const objs={};
+function piece(id,home,off){const g=new THREE.Group();g.userData.id=id;g.position.set(...home);scene.add(g);
+ objs[id]={g,home:new THREE.Vector3(...home),off:new THREE.Vector3(...off),t:0,goal:0};return g}
+
+/* ===== CAJA ===== */
+const cg=piece('caja',[0,0,0],[0,0,0]);
+const cm=M.metal();
+cg.add(at(box(.06,4.6,4.6,cm),-1.08,0,0));
+cg.add(at(box(2.2,.06,4.6,cm),0,2.32,0));
+cg.add(at(box(2.2,.06,4.6,cm),0,-2.32,0));
+cg.add(at(box(2.2,4.6,.06,cm),0,0,-2.32));
+/* frente: marco + rejilla */
+const fr=mat('#ff7a1a',{metalness:.3,roughness:.4});
+cg.add(at(rbox(.14,4.7,.16,.05,fr),-1.06,0,2.32));cg.add(at(rbox(.14,4.7,.16,.05,fr),1.06,0,2.32));
+cg.add(at(rbox(2.26,.16,.16,.05,fr),0,2.32,2.32));cg.add(at(rbox(2.26,.16,.16,.05,fr),0,-2.32,2.32));
+const fm=at(mesh(new THREE.PlaneGeometry(2.0,4.5),mat('#16244a',{alphaMap:meshT,alphaTest:.5,side:THREE.DoubleSide,metalness:.6,roughness:.4})),0,0,2.36);cg.add(fm);
+[1.4,0,-1.4].forEach(y=>cg.add(at(fan(1.25,{rgb:true,blade:'#dfe6ee'}),0,y,2.18)));
+/* trasero: ventilador + tapas de ranuras */
+cg.add(at(fan(1.05,{rgb:true,blade:'#dfe6ee'}),.15,1.45,-2.2,0,Math.PI));
+for(let i=0;i<6;i++)cg.add(at(box(.7,.09,.02,'#9aa3ad',{metalness:.8,roughness:.35}),-.45,-.82-i*.14,-2.28));
+/* arriba: botón y USB */
+const pwr=at(cyl(.11,.05,'#2a303a',{metalness:.7,roughness:.3}),.5,2.36,1.85);cg.add(pwr);
+const pwrRing=mesh(new THREE.TorusGeometry(.12,.018,8,32),mat('#333',{emissive:'#4fb3e8',emissiveIntensity:0}));pwrRing.rotation.x=Math.PI/2;pwrRing.position.set(.5,2.385,1.85);pwrRing.userData.keep=true;cg.add(pwrRing);
+[-.1,.15].forEach(x=>cg.add(at(box(.16,.03,.07,'#0a0a0a'),x,2.355,1.88)));
+cg.add(at(box(.07,.03,.07,'#0a0a0a'),-.38,2.355,1.88));
+/* patas */
+[[-.85,-1.9],[.85,-1.9],[-.85,1.9],[.85,1.9]].forEach(([x,z])=>cg.add(at(rbox(.36,.12,.5,.05,'#0b0e13'),x,-2.4,z)));
+/* cristal */
+const glass=mesh(new THREE.BoxGeometry(.02,4.5,4.5),new THREE.MeshStandardMaterial({color:'#bfe3ff',transparent:true,opacity:.1,depthWrite:false,metalness:0,roughness:.03,envMapIntensity:1.5}));
+glass.position.set(1.08,0,0);glass.userData.nopick=true;glass.castShadow=false;cg.add(glass);
+[[1.08,2.27,0,.06,.06,4.6],[1.08,-2.27,0,.06,.06,4.6],[1.08,0,2.27,.06,4.6,.06],[1.08,0,-2.27,.06,4.6,.06]].forEach(([x,y,z,w,h,d])=>cg.add(at(box(w,h,d,fr),x,y,z)));
+
+/* ===== PLACA BASE ===== (local: x hacia fuera de la placa) */
+const pg=piece('placa',[-.95,.55,-.55],[3.6,.1,0]);
+pg.add(at(box(.05,3.0,2.9,mat('#fff',{map:pcbT,roughness:.55,metalness:.1})),0,0,0));
+const dark='#1c2028',slot=mat('#20242c',{roughness:.5}),hs=mat('#d93b2b',{metalness:.6,roughness:.35}),blk=mat('#111318',{roughness:.6});
+pg.add(at(box(.03,.72,.72,'#c7ccd3',{metalness:.8,roughness:.3}),.04,.85,0));
+pg.add(at(box(.035,.56,.56,'#1d5e36'),.045,.85,0));
+pg.add(at(cyl(.012,.6,'#c7ccd3',{metalness:.8}),.07,.85,.42));
+[.65,.8].forEach(z=>{pg.add(at(box(.07,1.48,.055,slot),.06,.8,z));[-.76,.76].forEach(y=>pg.add(at(box(.09,.05,.06,'#d0d4da'),.07,.8+y,z)))});
+pg.add(at(rbox(.2,.2,.95,.03,hs),.12,1.33,.05));
+pg.add(at(rbox(.2,.72,.2,.03,hs),.12,.85,-.56));
+pg.add(at(rbox(.32,1.02,.36,.04,mat('#2b303a',{metalness:.5,roughness:.4})),.18,.95,-1.25));
+pg.add(at(box(.1,.08,.22,blk),.075,1.42,-.85));
+pg.add(at(box(.1,.52,.13,blk),.075,.9,1.35));
+pg.add(at(box(.08,.1,1.62,'#c7ccd3',{metalness:.85,roughness:.3}),.06,-.85,-.6));
+pg.add(at(box(.07,.08,.55,slot),.055,-1.3,-.95));
+pg.add(at(rbox(.05,.26,.95,.02,hs),.05,-.42,-.45));
+pg.add(at(rbox(.09,.45,.4,.03,hs),.07,-1.12,1.2));
+for(let i=0;i<4;i++)pg.add(at(box(.07,.08,.1,blk),.06,-.55-i*.13,1.38));
+for(let i=0;i<9;i++){const c=at(cyl(.035,.1,'#1c1f26',{metalness:.5,roughness:.35},14),.075,.4,-.36+i*.09,0,0,Math.PI/2);pg.add(c)}
+for(let i=0;i<6;i++){const c=at(cyl(.035,.1,'#1c1f26',{metalness:.5,roughness:.35},14),.075,.5+i*.12,.45,0,0,Math.PI/2);pg.add(c)}
+[[1.38,-1.35],[1.38,1.35],[-1.38,-1.35],[-1.38,1.35],[0,-1.35],[0,1.35]].forEach(([y,z])=>pg.add(at(cyl(.04,.02,'#c7ccd3',{metalness:.9},16),.03,y,z,0,0,Math.PI/2)));
+
+/* ===== CPU ===== */
+const cpg=piece('cpu',[-.89,1.4,-.55],[5.2,.9,-.2]);
+cpg.add(at(box(.022,.55,.55,mat('#fff',{map:padT,roughness:.4,metalness:.3})),0,0,0));
+const ihs=rbox(.045,.44,.44,.02,mat('#fff',{map:cpuT,metalness:.85,roughness:.28}));
+cpg.add(at(ihs,.03,0,0));
+const cpuTop=at(plane(.43,.43,cpuT,{metalness:.8,roughness:.3}),.0531,0,0,0,Math.PI/2,0);cpg.add(cpuTop);
+
+/* ===== DISIPADOR ===== */
+const dg=piece('disipador',[-.84,1.4,-.55],[6.6,1.3,-.9]);
+const cu=mat('#c8743c',{metalness:.9,roughness:.28}),al=mat('#cfd5dc',{metalness:.85,roughness:.3});
+dg.add(at(rbox(.06,.5,.5,.02,cu),0,0,0));
+dg.add(at(box(.08,.62,.3,'#3a414c',{metalness:.6}),.07,0,0));
+[-.18,-.06,.06,.18].forEach(z=>dg.add(at(cyl(.028,1.08,cu),.58,0,z,0,0,Math.PI/2)));
+[-.18,-.06,.06,.18].forEach(z=>dg.add(at(cyl(.028,.5,cu),.08,0,z,0,0,Math.PI/2)));
+for(let i=0;i<34;i++)dg.add(at(box(.008,1.15,.62,al),.32+i*.022,0,0));
+const cap=at(rbox(.05,1.18,.64,.02,mat('#0f4c75',{metalness:.6,roughness:.35})),1.08,0,0);dg.add(cap);
+dg.add(at(plane(.9,.45,coolT,{metalness:.4}),1.107,0,0,0,Math.PI/2,Math.PI/2));
+dg.add(at(fan(1.05,{blade:'#4fb3e8',frame:'#0f4c75'}),.69,0,.38));
+
+/* ===== RAM ===== */
+const rg=piece('ram',[-.925,1.35,.175],[5.4,.7,2.2]);
+[-.075,.075].forEach(z=>{
+ rg.add(at(box(.46,1.32,.02,'#165a32'),.27,0,z));
+ rg.add(at(box(.03,1.24,.022,'#d9b45a',{metalness:.9,roughness:.25}),.045,0,z));
+ for(let i=0;i<4;i++){rg.add(at(box(.12,.24,.03,'#111'),.26,-.45+i*.3,z-.015));}
+ rg.add(at(rbox(.42,1.3,.018,.006,mat('#ff7a1a',{metalness:.45,roughness:.35})),.29,0,z-.02));
+ rg.add(at(rbox(.42,1.3,.018,.006,mat('#ff7a1a',{metalness:.45,roughness:.35})),.29,0,z+.02));
+ rg.add(at(plane(.6,.3,ramT,{metalness:.4}),.27,0,z+.0295,0,0,Math.PI/2));
+ rg.add(at(box(.06,1.28,.06,rgbMat()),.53,0,z));
+});
+
+/* ===== GRÁFICA ===== */
+const gg=piece('grafica',[-.45,-.5,-.7],[4.9,-.6,3.0]);
+gg.add(at(box(.9,.03,2.62,'#14301f'),0,.2,.02));
+gg.add(at(box(.04,.032,1.3,'#d9b45a',{metalness:.9,roughness:.25}),-.47,.2,-.45));
+gg.add(at(box(.92,.02,2.66,mat('#fff',{map:bpT,metalness:.6,roughness:.4})),0,.235,0));
+gg.add(at(rbox(.96,.4,2.72,.06,mat('#6a4cff',{metalness:.3,roughness:.4})),0,-.03,.02));
+for(let i=0;i<20;i++)gg.add(at(box(.86,.16,.006,al),0,-.02,-1.2+i*.125));
+[-.86,0,.86].forEach(z=>gg.add(at(fan(.78,{square:false,blade:'#1d2129',frame:'#15191f'}),0,-.24,z,Math.PI/2)));
+gg.add(at(box(.012,.05,2.0,rgbMat()),.486,-.02,.05));
+gg.add(at(plane(.9,.18,gpuT),.487,-.15,.4,0,Math.PI/2,0));
+gg.add(at(box(.96,.5,.025,'#9aa3ad',{metalness:.85,roughness:.3}),0,-.02,-1.37));
+[[-.2,-.12],[.05,-.12],[.3,-.12],[-.2,.1],[.1,.1]].forEach(([x,y])=>gg.add(at(box(.16,.07,.01,'#111'),x,y,-1.385)));
+gg.add(at(box(.07,.12,.24,blk),.47,.12,.6));
+
+/* ===== SSD ===== */
+const sg=piece('ssd',[.15,-2.17,1.35],[3.8,.2,2.2]);
+sg.add(at(rbox(.9,.09,1.25,.02,mat('#1fb59a',{metalness:.4,roughness:.35})),0,0,0));
+sg.add(at(plane(.7,.95,ssdT),0,.0455,0,-Math.PI/2,0,0));
+sg.add(at(box(.12,.05,.02,blk),.25,0,-.63));sg.add(at(box(.3,.05,.02,blk),-.1,0,-.63));
+
+/* ===== FUENTE ===== */
+const fg=piece('fuente',[-.15,-1.83,-1.35],[4.6,-.1,-2.6]);
+fg.add(at(rbox(1.6,.88,1.65,.05,mat('#262b33',{metalness:.55,roughness:.4})),0,0,0));
+fg.add(at(plane(1.1,.55,psuT),.801,0,0,0,Math.PI/2,0));
+const pfan=fan(1.0,{square:false,blade:'#ffd23f',frame:'#1d232c'});pfan.rotation.x=-Math.PI/2;pfan.position.set(0,.43,0);fg.add(pfan);
+[.25,.38,.5].forEach(r=>{const t=mesh(new THREE.TorusGeometry(r,.012,6,48),mat('#9aa3ad',{metalness:.8}));t.rotation.x=Math.PI/2;t.position.y=.47;fg.add(t)});
+fg.add(at(box(.3,.2,.02,blk),-.35,.1,-.83));fg.add(at(box(.1,.16,.03,'#d93b2b'),-.05,.1,-.83));
+for(let i=0;i<5;i++)fg.add(at(box(.18,.12,.02,blk),-.55+i*.25,-.15,.83));
+
+/* ===== CABLES ===== */
+const cables=[];
+function cable(pts,r,c,needs){const cur=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+ const m=mesh(new THREE.TubeGeometry(cur,64,r,10,false),mat(c,{roughness:.7}));m.userData.nopick=true;scene.add(m);cables.push({m,needs});}
+cable([[.35,-1.6,-.5],[.5,-1.2,.6],[.2,.3,1.3],[-.4,1.3,1.15],[-.82,1.45,.8]],.08,'#15181d',['fuente','placa']);
+cable([[-.6,-1.55,-.5],[-.6,-1.2,.95],[-.7,0,1.05],[-.75,2.15,.6],[-.8,2.15,-1.0],[-.86,1.97,-1.4]],.045,'#ff7a1a',['fuente','placa']);
+cable([[.45,-1.55,-.5],[.6,-1.0,.1],[.3,-.38,-.05],[.05,-.38,-.1]],.05,'#6a4cff',['fuente','grafica']);
+cable([[.6,-1.6,-.5],[.65,-1.95,.2],[.45,-2.12,.55],[.4,-2.17,.72]],.035,'#1fb59a',['fuente','ssd']);
+
+/* optimización: junta las mallas fijas de cada pieza (mismo material) en una sola, para dibujar muchas menos cosas por fotograma */
+function mergeUnder(root,skip){
+ if(!THREE.BufferGeometryUtils)return;
+ root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),buckets=new Map(),victims=[];
+ root.traverse(o=>{if(!o.isMesh||o===root)return;
+  for(let p=o.parent;p&&p!==root;p=p.parent)if(skip&&skip.includes(p))return;
+  const m=o.material;if(o.userData.nopick||o.userData.keep||m.userData.rgb)return;
+  const key=[m.color.getHexString(),m.map?m.map.uuid:'',m.alphaMap?m.alphaMap.uuid:'',m.metalness,m.roughness,m.transparent,m.opacity,m.side,m.emissive.getHexString(),m.emissiveIntensity,m.alphaTest].join('|');
+  const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+  g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+  Object.keys(g.attributes).forEach(k=>{if(!['position','normal','uv'].includes(k))g.deleteAttribute(k)});
+  if(!g.attributes.uv||!g.attributes.normal)return;
+  if(!buckets.has(key))buckets.set(key,{mat:m,geos:[]});buckets.get(key).geos.push(g);victims.push(o)});
+ victims.forEach(o=>o.parent.remove(o));
+ buckets.forEach(b=>{const mg=b.geos.length>1?THREE.BufferGeometryUtils.mergeBufferGeometries(b.geos):b.geos[0];if(!mg)return;const mm=new THREE.Mesh(mg,b.mat);mm.castShadow=mm.receiveShadow=true;root.add(mm)});
+}
+try{Object.values(objs).forEach(o=>{const spins=[];o.g.traverse(x=>{if(x.userData.spin)spins.push(x)});spins.forEach(s=>mergeUnder(s,null));mergeUnder(o.g,spins)})}catch(e){console.error('merge',e)}
+/* registro de mallas */
+const pickables=[],spinners=[];
+Object.values(objs).forEach(o=>{o.meshes=[];o.g.traverse(m=>{
+ if(m.isMesh&&!m.material.userData.rgb&&m!==pwrRing&&!m.userData.nopick)m.material=m.material.clone();
+ if(m.userData.spin)spinners.push({m,owner:o.g.userData.id,v:0});
+ if(m.isMesh){m.userData.e0=m.material.emissive?m.material.emissive.clone():null;m.userData.ei0=m.material.emissiveIntensity;o.meshes.push(m);if(!m.userData.nopick)pickables.push(m)}})});
+
+/* ---------- estado ---------- */
+let sel=null,stepMode=false,step=-1,touched=false,prevP=0,powered=false,inspecting=false,timers=[],msgT=null;
+const T0=new THREE.Vector3(0,0,0),T1=new THREE.Vector3(0,0,0);
+const lbls=[...document.querySelectorAll('.lbl')];
+const isIn=id=>id==='caja'||objs[id].goal===0;
+
+function toast(title,text,kind,ms=6500){const m=$('#msg');m.className=kind||'';m.innerHTML=`<b>${title}</b>${text}`;m.hidden=false;clearTimeout(msgT);if(ms)msgT=setTimeout(()=>m.hidden=true,ms)}
+function screen(k,extra=''){const s=$('#scr');
+ s.innerHTML=k==='off'?'':k==='ns'?'<div class="ns"><span>Sin señal</span></div>':
+ k==='beep'?`<div class="ns"><span>Sin señal</span></div><div class="bp"><span>PIII</span><span>PIII</span><span>PIII</span></div>`:
+ k==='heat'?`<div class="heat"><div class="th"><b id="thb"></b></div><div class="tv"><span id="tval">38</span> °C<small id="tmsg">Temperatura del procesador</small></div></div>`:
+ k==='bios'?`<div class="bios"><b>BIOS · Comprobando piezas…</b><br>Procesador: 8 núcleos 4,5 GHz ✔<br>Memoria: 16 GB DDR5 ✔<br>${extra}</div>`:
+ k==='boot'?'<div class="desk" style="background:#000">Cargando sistema<div class="spin"></div></div>':
+ `<div class="desk">¡Funciona!<br>Bienvenidos a DAW<i>${new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</i></div>`}
+screen('off');
+
+let actx=null;
+/* pitidos: lista de duraciones en segundos (largo = .8, corto = .2) */
+function beep(n,len=.45){beeps(Array(n).fill(len))}
+function beeps(list){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();let t=actx.currentTime+.05;
+ list.forEach(len=>{const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=880;g.gain.value=.05;o.connect(g).connect(actx.destination);o.start(t);o.stop(t+len);t+=len+.22})}catch(e){}}
+
+/* lista de comprobación del arranque, debajo del monitor */
+const STEPS=[['fuente','Corriente'],['placa','Placa base'],['cpu','Procesador'],['ram','Memoria RAM'],['grafica','Tarjeta gráfica'],['disipador','Temperatura'],['ssd','Disco'],[null,'Sistema operativo']];
+const chkEl=document.createElement('div');chkEl.id='chk';chkEl.hidden=true;$('#mon').appendChild(chkEl);
+function chkReset(){chkEl.innerHTML=STEPS.map(s=>`<div><i></i>${s[1]}</div>`).join('');chkEl.hidden=false}
+function chk(i,c){const r=chkEl.children[i];if(r)r.className=c}
+
+/* pieza que falta: caja roja fantasma en su sitio */
+let guideUntil=0,ghostG=null,booting=false,monOn=false,heat=0,heatRun=null;
+function clearGhost(){if(ghostG){scene.remove(ghostG);ghostG.traverse(o=>{if(o.geometry)o.geometry.dispose()});ghostG=null}}
+function ghost(id){clearGhost();const o=objs[id];if(!o||!o.lb)return;const sz=o.lb.getSize(new THREE.Vector3()).addScalar(.06),c=o.lb.getCenter(new THREE.Vector3());
+ const g=new THREE.Group(),geo=new THREE.BoxGeometry(sz.x,sz.y,sz.z);
+ g.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#ff3b2b',transparent:true,opacity:.25,depthWrite:false})));
+ g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:'#ff3b2b'})));
+ g.position.copy(o.home).add(c);g.userData.ghost=true;scene.add(g);ghostG=g}
+
+function setBtn(on){$('#bp').classList.toggle('lit',on);$('#bp span').textContent=on?'Apagar':'Encender'}
+function powerOff(){$('#msg').hidden=true;powered=false;booting=false;monOn=false;heat=0;heatRun=null;timers.forEach(clearTimeout);timers=[];screen('off');setBtn(false);chkEl.hidden=true;clearGhost()}
+function later(ms,f){timers.push(setTimeout(f,ms))}
+function fail(id,title,text){booting=false;guideUntil=performance.now()+2600;ghost(id);toast(title,text,'bad',0);const m=$('#msg');m.insertAdjacentHTML('beforeend',`<button class="main" id="mfix">Volver a poner: ${byId[id].name}</button>`);$('#mfix').onclick=()=>{putPiece(id);toast('Pieza colocada','Ahora vuelve a darle a Encender.','ok',5000)}}
+
+function boot(){
+ if(powered||booting){powerOff();toast('Apagado','El ordenador se ha apagado.','',2500);return}
+ if(monOn)powerOff();
+ timers.forEach(clearTimeout);timers=[];clearGhost();
+ const miss=MOV.filter(id=>!isIn(id));
+ const f=STEPS.findIndex(s=>s[0]&&miss.includes(s[0]));const last=f<0?STEPS.length-1:f;
+ booting=true;monOn=true;setBtn(true);chkReset();screen('off');$('#msg').hidden=true;
+ const D=520;
+ for(let i=0;i<=last;i++){
+  later(i*D,()=>chk(i,'run'));
+  if(i===5&&f===5)continue;
+  later(i*D+D-60,()=>{
+   if(i===f){chk(i,'bad');onFail(i)}else{chk(i,'ok');onOk(i)}
+  });
+ }
+ function onOk(i){
+  if(i===1){powered=true;beep(1,.15)}
+  if(i===4)screen('bios',miss.includes('ssd')?'Almacenamiento: <b>ninguno</b>':'Almacenamiento: SSD 1 TB ✔');
+  if(i===7){screen('boot');later(1800,()=>{booting=false;screen('desk');toast('¡Funciona!','Todas las piezas están bien conectadas y el ordenador ha arrancado.','ok')})}
+ }
+ function onFail(i){
+  if(i===0){monOn=true;setBtn(false);fail('fuente','No pasa nada de nada','Sin fuente de alimentación no llega electricidad a ninguna pieza: ni luces, ni ventiladores, ni pantalla.')}
+  if(i===1){setBtn(false);fail('placa','No pasa nada','La fuente tiene corriente, pero sin placa base no hay nada que la reparta ni botón de encendido conectado.')}
+  if(i===2){screen('ns');fail('cpu','Ventiladores sí, imagen no','Las luces y los ventiladores funcionan, pero la pantalla se queda en negro: sin procesador no hay nadie que piense.')}
+  if(i===3){screen('beep');beeps([.45,.45,.45]);fail('ram','¡Piii, piii, piii!','La placa pita tres veces: le falta la memoria RAM. Los pitidos son un código de error que dice qué pieza falla.')}
+  if(i===4){screen('beep');beeps([.9,.2,.2,.2]);fail('grafica','Pitidos y sin imagen','Un pitido largo y tres cortos: falta la tarjeta gráfica, la que dibuja la pantalla. Este procesador no tiene gráficos propios.')}
+  if(i===6){screen('bios','<b>No se encuentra ningún disco de arranque.</b><br>Inserte un disco con sistema operativo.');fail('ssd','Arranca, pero no carga','Sin disco SSD no hay sistema operativo que cargar. Es como despertarse y no encontrar nada en el armario.')}
+ }
+ /* sin disipador: la temperatura sube en directo y se apaga solo */
+ if(f===5){later(5*D+200,()=>{screen('heat');heatRun=performance.now();guideUntil=heatRun+3000});
+  later(5*D+200+3400,()=>{chk(5,'bad');heatRun=null;powered=false;screen('off');setBtn(false);
+   fail('disipador','¡Se ha apagado solo!','Sin disipador, el procesador ha pasado de 100 °C en tres segundos y se ha apagado para no quemarse. Mira la lista: ha fallado la temperatura.')})}
+}
+/* animación de la temperatura (se llama en cada fotograma) */
+function heatTick(dt){
+ /* gira la cámara hacia el cristal para que se vea la pieza que falla */
+ if(performance.now()<guideUntil){controls.autoRotate=false;const ba=document.getElementById('ba');if(ba)ba.classList.remove('on');
+  const d=camera.position.distanceTo(controls.target),want=controls.target.clone().add(HOME.clone().normalize().multiplyScalar(d));camera.position.lerp(want,Math.min(1,dt*3))}
+ if(heatRun){const k=Math.min(1,(performance.now()-heatRun)/3000),T=Math.round(38+67*k);heat=k;
+  const b=document.getElementById('thb'),v=document.getElementById('tval'),m=document.getElementById('tmsg');
+  if(b){b.style.height=(10+88*k)+'%';b.style.background=`hsl(${120-120*k} 85% 50%)`}
+  if(v){v.textContent=T;v.parentNode.classList.toggle('hot',T>=90)}
+  if(m&&T>=90)m.textContent='¡PELIGRO! Se va a apagar'}
+ else if(heat>0)heat=Math.max(0,heat-dt*.5);
+ if(ghostG){const a=.18+.14*Math.sin(performance.now()/180);ghostG.children[0].material.opacity=a}
+}
+
+function setIn(id,v,cascade){
+ if(id==='caja')return;
+ const o=objs[id];
+ if(!v){if(o.goal===1)return;o.goal=1;(CHILD[id]||[]).forEach(c=>{if(objs[c].goal===0){setIn(c,false,true)}})}
+ else{o.goal=0;if(PARENT[id]&&objs[PARENT[id]].goal===1)setIn(PARENT[id],true,true)}
+}
+function removePiece(id){
+ const was=powered||booting;if(monOn&&!was)powerOff();const kids=(CHILD[id]||[]).filter(c=>isIn(c));setIn(id,false);
+ if(was){powerOff();toast('¡Cuidado!','Nunca se saca una pieza con el ordenador encendido. Se ha apagado. Primero se apaga y se desenchufa.','warn',8000)}
+ else if(kids.length)toast('También salen otras piezas',`Van montadas encima: ${kids.map(k=>byId[k].name).join(', ')}.`,'',5000);
+ refresh();
+}
+function putPiece(id){if(powered||booting){powerOff();toast('Primero se apaga','Las piezas se ponen siempre con el ordenador apagado, así que lo he apagado. Ahora dale a Encender.','warn',6000)}else if(monOn)powerOff();clearGhost();const par=PARENT[id];const needP=par&&!isIn(par);setIn(id,true);if(needP)toast('Primero lo de debajo',`Para poner esta pieza hace falta ${byId[par].name.toLowerCase()}, así que se ha colocado también.`,'',5000);refresh()}
+
+function refresh(){
+ document.querySelectorAll('#chips button').forEach(b=>{b.classList.toggle('out',!isIn(b.dataset.id));b.classList.toggle('sel',b.dataset.id===sel)});
+ lbls.forEach(l=>l.classList.toggle('sel',l.dataset.id===sel));
+ const any=MOV.some(id=>!isIn(id));$('#bx').textContent=any?'Montar todo':'Desmontar todo';
+ if(stepMode)return;
+ if(!sel){$('#info').innerHTML=`<h2 class="hh">Toca una pieza</h2><p class="sub">En el ordenador o aquí abajo:</p><div class="grid">${PIECES.map(p=>`<button data-p="${p.id}" class="${isIn(p.id)?'':'out'}"><i style="background:${p.col}"></i>${p.name}</button>`).join('')}</div>`;return;$('#info').innerHTML=`<h2>Toca una pieza</h2><p class="big">Un ordenador es como un cuerpo: tiene cerebro, memoria, corazón y esqueleto.</p>
+  <dl><dt>Qué puedes hacer</dt><dd>Gira el ordenador con un dedo y toca una pieza para saber qué es. Puedes <b>sacarla</b>, <b>verla en grande</b> y luego darle a <b>Encender</b> para ver qué pasa si falta.</dd></dl><p class="cred">Modelos 3D del procesador, disipador, RAM, SSD y fuente: «Computer Components» de crimsonfalcon en Sketchfab, licencia CC BY 4.0.</p>`;return}
+ renderInfo(sel);
+}
+function renderInfo(id,stepTxt){
+ const p=byId[id],inn=isIn(id);
+ const rows=stepMode?[['Cómo se monta',p.mount],['¿Para qué sirve?',p.what]]:[['¿Para qué sirve?',p.what]];
+ $('#info').innerHTML=`${stepMode?'':'<button id="cx">← Todas las piezas</button>'}${stepTxt?`<div id="stp">${stepTxt}</div>`:''}<h2>${p.name}</h2><p class="big">${p.tag}</p>
+  ${id==='caja'?'':`<span class="st ${inn?'':'out'}">${inn?'Conectada':'Fuera del ordenador'}</span>`}
+  <div id="acts">${id==='caja'||stepMode?'':`<button id="tg" class="${inn?'':'main'}">${inn?'Sacar pieza':'Volver a ponerla'}</button>`}<button id="vg">Ver en grande</button></div>
+  <dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`;
+ const tg=$('#tg');if(tg)tg.onclick=()=>inn?removePiece(id):putPiece(id);
+ $('#vg').onclick=()=>inspect(id);
+ const cx=$('#cx');if(cx)cx.onclick=()=>{sel=null;refresh()};
+ $('#info').scrollTop=0;
+}
+function select(id){sel=id;const c=document.querySelector(`#chips button[data-id="${id}"]`);if(c)c.scrollIntoView({block:'nearest',inline:'center',behavior:reduce?'auto':'smooth'});
+ if(stepMode){lbls.forEach(l=>l.classList.toggle('sel',l.dataset.id===sel));document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('sel',b.dataset.id===sel));renderInfo(id,'Paso a paso · puedes volver con Siguiente');return}
+ refresh()}
+
+function exitStep(){stepMode=false;$('#nav').hidden=true;$('#bs').classList.remove('on')}
+function goStep(i){
+ step=Math.max(-1,Math.min(ORDER.length,i));
+ MOV.forEach(id=>objs[id].goal=ORDER.indexOf(id)<=step?0:1);
+ if(powered||monOn)powerOff();
+ $('#pv').disabled=step<0;sel=step>=0&&step<ORDER.length?ORDER[step]:null;
+ document.querySelectorAll('#chips button').forEach(b=>{b.classList.toggle('out',!isIn(b.dataset.id));b.classList.toggle('sel',b.dataset.id===sel)});
+ lbls.forEach(l=>l.classList.toggle('sel',l.dataset.id===sel));
+ if(step<0){$('#info').innerHTML='<div id="stp">Montaje paso a paso</div><h2>Piezas sobre la mesa</h2><p class="big">Vamos a montar el ordenador pieza a pieza.</p><dl><dt>Antes de empezar</dt><dd>Desenchufa el ordenador y toca algo metálico para descargar la electricidad estática de tu cuerpo. Pulsa <b>Empezar</b>.</dd></dl>';$('#nx').textContent='Empezar'}
+ else if(step>=ORDER.length){$('#info').innerHTML='<div id="stp">¡Terminado!</div><h2>¡Ordenador montado!</h2><p class="big">Ya tiene esqueleto, corazón, ciudad, cerebro, memoria, armario y artista.</p><dl><dt>Último paso</dt><dd>Cierra el cristal, conecta el monitor y pulsa <b>Encender</b>. Si arranca a la primera, ¡enhorabuena!</dd></dl>';$('#nx').textContent='Volver a empezar'}
+ else{renderInfo(ORDER[step],`Paso ${step+1} de ${ORDER.length}`);$('#nx').textContent='Siguiente'}
+ $('#bx').textContent=MOV.some(id=>!isIn(id))?'Montar todo':'Desmontar todo';
+}
+
+$('#bp').onclick=boot;
+$('#bx').onclick=()=>{exitStep();const any=MOV.some(id=>!isIn(id));if(powered||monOn)powerOff();MOV.forEach(id=>objs[id].goal=any?0:1);refresh()};
+$('#bs').onclick=()=>{if(stepMode){exitStep();MOV.forEach(id=>objs[id].goal=0);refresh();return}stepMode=true;$('#bs').classList.add('on');$('#nav').hidden=false;goStep(-1)};
+$('#nx').onclick=()=>goStep(step>=ORDER.length?-1:step+1);
+$('#pv').onclick=()=>goStep(step-1);
+$('#ba').onclick=()=>{controls.autoRotate=!controls.autoRotate;$('#ba').classList.toggle('on',controls.autoRotate)};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b)select(b.dataset.id)};
+$('#lbls').onclick=e=>{const b=e.target.closest('.lbl');if(b)select(b.dataset.id)};
+$('#info').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)select(b.dataset.p)});
+
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null,lastTap=0;
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];if(!touched){touched=true;$('#hint').style.opacity=0}});
+/* ayuda de gestos: cada consejo se apaga cuando se hace ese gesto; vuelve si nadie toca en 45 s */
+{const gest=$('#gest'),done=new Set(),ptrs=new Map();let gIdle=null;
+ const mark=k=>{if(done.has(k))return;done.add(k);const el=gest.querySelector(`[data-g="${k}"]`);if(el)el.classList.add('done');if(k==='rot')gest.querySelector('.orbit').style.opacity=0;if(done.size>=3)gest.classList.add('off')};
+ const idle=()=>{clearTimeout(gIdle);gIdle=setTimeout(()=>{done.clear();gest.classList.remove('off');gest.querySelectorAll('.g').forEach(g=>g.classList.remove('done'));gest.querySelector('.orbit').style.opacity=''},45000)};
+ canvas.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size>=2)mark('zoom');idle()});
+ canvas.addEventListener('pointermove',e=>{const s=ptrs.get(e.pointerId);if(!s)return;if(ptrs.size>=2)mark('zoom');else if(Math.hypot(e.clientX-s[0],e.clientY-s[1])>14)mark('rot')});
+ const up=e=>{const s=ptrs.get(e.pointerId);if(s&&ptrs.size===1&&Math.hypot(e.clientX-s[0],e.clientY-s[1])<8)mark('tap');ptrs.delete(e.pointerId)};
+ canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',e=>ptrs.delete(e.pointerId));
+ canvas.addEventListener('wheel',()=>{mark('zoom');idle()},{passive:true})}
+
+canvas.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(d>8)return;
+ const r=canvas.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ ray.setFromCamera(ptr,camera);const hit=ray.intersectObjects(pickables,false)[0];
+ if(!hit&&!stepMode&&sel){sel=null;refresh()}
+ if(hit){let o=hit.object;while(o&&!o.userData.id)o=o.parent;if(o){const now=performance.now();if(o.userData.id===sel&&now-lastTap<350)inspect(sel);else select(o.userData.id);lastTap=now}}});
+
+let lastNeed=0;
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=36;camera.updateProjectionMatrix();
+ /* encuadra la caja entera en cualquier pantalla (vertical u horizontal) */
+ const t=Math.tan(THREE.MathUtils.degToRad(18)),fit=Math.max(3.4/t,3.3/(t*camera.aspect))*(1+lastNeed*(prevP<.5?2*prevP*prevP:1-((-2*prevP+2)**2)/2));
+ const off=camera.position.clone().sub(controls.target);camera.position.copy(controls.target).add(off.setLength(fit))}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+
+/* ---------- visor en grande ---------- */
+let ir=null,isc,icam,ictl,iobj=null;
+const VIEW={grafica:[1.4,-1.3,1.8],cpu:[2.2,.4,.6],ram:[2,.8,1.4],ssd:[1.2,1.4,1.6],placa:[2.4,.6,1]};
+function inspect(id){
+ Object.values(objs).forEach(o=>{if(o.hl){o.meshes.forEach(m=>{if(m.userData.e0&&!m.material.userData.rgb){m.material.emissive.copy(m.userData.e0);m.material.emissiveIntensity=m.userData.ei0}});o.hl=false}});
+ inspecting=true;$('#insp').hidden=false;
+ const p=byId[id];
+ $('#iinfo').innerHTML=`<h2>${p.name}</h2><p class="big">${p.tag}</p><ul>${p.parts.map(([a,b])=>`<li><b>${a}</b>: ${b}</li>`).join('')}</ul>${['cpu','disipador','ram','ssd','fuente'].includes(id)?'<p class="cred">Modelo 3D: «Computer Components» de crimsonfalcon (Sketchfab), CC BY 4.0</p>':''}`;
+ if(!ir){ir=new THREE.WebGLRenderer({canvas:$('#ic'),antialias:true,alpha:true});ir.setPixelRatio(1);ir.outputEncoding=THREE.sRGBEncoding;ir.toneMapping=THREE.ACESFilmicToneMapping;
+  isc=new THREE.Scene();if(envTex)isc.environment=envTex;isc.add(new THREE.HemisphereLight(0xffffff,0x334455,.6));const dl=new THREE.DirectionalLight(0xffffff,1.3);dl.position.set(4,6,5);isc.add(dl);
+  const d2=new THREE.DirectionalLight(0xffb27a,.5);d2.position.set(-5,-2,-4);isc.add(d2);
+  icam=new THREE.PerspectiveCamera(35,1,.05,100);ictl=new THREE.OrbitControls(icam,$('#ic'));ictl.enableDamping=true;ictl.enablePan=false;ictl.autoRotate=!reduce;ictl.autoRotateSpeed=2.2}
+ if(iobj)isc.remove(iobj);
+ const src=objs[id].g;iobj=src.clone(true);iobj.position.set(0,0,0);iobj.rotation.set(0,0,0);iobj.scale.set(1,1,1);
+ isc.add(iobj);
+ const bb=visBox(iobj,new THREE.Box3()),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+ iobj.position.sub(c);const rad=sz.length()/2;
+ const vd=(VIEW[id]||[1.6,.9,2.1]);icam.position.set(...vd).normalize().multiplyScalar(rad/Math.sin(THREE.MathUtils.degToRad(17.5))*1.05);ictl.target.set(0,0,0);ictl.minDistance=rad*.6;ictl.maxDistance=rad*6;ictl.update();
+ isize();
+}
+function isize(){if(!ir)return;const cv=$('#ic'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;ir.setSize(w,h,false);icam.aspect=w/h;icam.updateProjectionMatrix()}
+new ResizeObserver(isize).observe($('#ic'));
+$('#ix').onclick=()=>{inspecting=false;$('#insp').hidden=true};
+
+/* ---------- bucle ---------- */
+let fcap=0,lastF=0,fpsN=0,fpsT=-2,qLvl=0,vsX=0,vsY=0,zCur=1;setTimeout(()=>{touched=true;$('#hint').style.opacity=0},7000);const asideEl=document.querySelector('aside');
+const clock=new THREE.Clock(),bb=new THREE.Box3(),v=new THREE.Vector3(),orange=new THREE.Color('#ff7a1a'),hsl=new THREE.Color();
+const ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+function visBox(obj,box){box.makeEmpty();obj.updateMatrixWorld(true);const tb=new THREE.Box3();
+ (function walk(o){if(!o.visible)return;if(o.isMesh){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);box.union(tb)}o.children.forEach(walk)})(obj);return box}
+/* salen por el cristal y se colocan en círculo alrededor de la caja */
+/* al desmontar: salen hacia la pantalla y se colocan en círculo alrededor de la caja, de cara al que mira */
+const RING={placa:[128,.75],cpu:[62,2.4],disipador:[8,1.9],grafica:[-42,.95],fuente:[-90,.95],ssd:[-138,1.4],ram:[178,1.6]};
+const qBasis=(x,y,z)=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(...x),new THREE.Vector3(...y),new THREE.Vector3(...z)));
+const FACE={placa:qBasis([0,0,1],[0,1,0],[-1,0,0]),cpu:qBasis([0,0,1],[0,1,0],[-1,0,0]),fuente:qBasis([0,0,1],[0,1,0],[-1,0,0]),
+ disipador:qBasis([0,0,1],[0,1,0],[-1,0,0]),ram:qBasis([0,1,0],[1,0,0],[0,0,-1]),grafica:qBasis([0,-1,0],[0,0,-1],[1,0,0]),ssd:qBasis([1,0,0],[0,0,1],[0,-1,0])};
+function localCenter(id){const o=objs[id],g=o.g,P=g.position.clone(),Q=g.quaternion.clone(),S=g.scale.clone();g.position.set(0,0,0);g.quaternion.identity();g.scale.set(1,1,1);g.updateMatrixWorld(true);
+ o.lb=visBox(g,new THREE.Box3());o.c=o.lb.getCenter(new THREE.Vector3());g.position.copy(P);g.quaternion.copy(Q);g.scale.copy(S);g.updateMatrixWorld(true)}
+MOV.forEach(localCenter);objs.caja.lb=visBox(objs.caja.g,new THREE.Box3());
+const vR=new THREE.Vector3(),vU=new THREE.Vector3(),vC=new THREE.Vector3(),qT=new THREE.Quaternion(),qW=new THREE.Quaternion(),eW=new THREE.Euler(),q0=new THREE.Quaternion(),pE=new THREE.Vector3(),pT=new THREE.Vector3();
+let RX=6,RY=4;
+function place(o,id,i,time){const t=o.t,h=o.home;
+ if(t<=0){o.g.position.copy(h);o.g.quaternion.copy(q0);o.g.scale.setScalar(1);return}
+ const s1=Math.min(1,t/.3),s2=Math.max(0,(t-.3)/.7),e1=ease(s1),e2=ease(s2);
+ pE.copy(h).addScaledVector(vC,2.6*e1);
+ if(s2<=0){o.g.position.copy(pE);o.g.quaternion.copy(q0);o.g.scale.setScalar(1);return}
+ const [deg,S]=RING[id],a=deg*Math.PI/180;
+ eW.set(.2,reduce?.35:.45*Math.sin(time*.5+i*.9),0);qW.setFromEuler(eW);
+ qT.copy(camera.quaternion).multiply(qW).multiply(FACE[id]);
+ pT.copy(controls.target).addScaledVector(vR,RX*Math.cos(a)).addScaledVector(vU,RY*Math.sin(a)).addScaledVector(vC,1.2)
+  .sub(o.c.clone().multiplyScalar(S).applyQuaternion(qT));
+ o.g.position.copy(pE).lerp(pT,e2);o.g.quaternion.copy(q0).slerp(qT,e2);o.g.scale.setScalar(1+(S-1)*e2)}
+const caseM=objs.caja.meshes.filter(m=>!m.userData.nopick&&!m.material.userData.rgb&&m!==pwrRing);caseM.forEach(m=>m.material.transparent=true);
+function frame(){
+ requestAnimationFrame(frame);
+ {const nT=performance.now();if(fcap&&nT-lastF<fcap)return;lastF=nT}
+ const dt=Math.min(clock.getDelta(),.05),time=clock.elapsedTime;
+ if(inspecting){
+  iobj.traverse(m=>{if(m.userData.spin&&!reduce)m.rotation.z+=dt*(powered?12:2)});
+  ictl.update();ir.render(isc,icam);return}
+ let sum=0;
+ vR.set(1,0,0).applyQuaternion(camera.quaternion);vU.set(0,1,0).applyQuaternion(camera.quaternion);vC.copy(camera.position).sub(controls.target).normalize();
+ {const W=stage.clientWidth,H=stage.clientHeight,cardL=false,asp=(W-(cardL?asideEl.offsetWidth+16:0))/H,th=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));RX=RY*Math.min(1.75,Math.max(.8,asp));var need=Math.max((RY+2.4)/th,(RX+1.9)/(th*asp))/HOME.length()-1}
+ MOV.forEach(id=>{const o=objs[id];o.t+=Math.sign(o.goal-o.t)*Math.min(dt*.8,Math.abs(o.goal-o.t));sum+=o.t;
+  place(o,id,MOV.indexOf(id),time)});
+ const p=sum/MOV.length;if(MOV.some(id=>{const o=objs[id];return o.t!==o.goal}))renderer.shadowMap.needsUpdate=true;{const mv=powered||monOn,me=$('#mon'),inf=$('#info');if(me.hidden===mv)me.hidden=!mv;if(inf.hidden!==mv)inf.hidden=mv}heatTick(dt);caseM.forEach(m=>m.material.opacity=1-.6*ease(p));
+ cables.forEach(c=>c.m.visible=c.needs.every(id=>objs[id].t<.02));
+ const tgt=T0.clone().lerp(T1,ease(p));camera.position.add(tgt.clone().sub(controls.target));controls.target.copy(tgt);
+ lastNeed=need;const zT=1+need*ease(p),zN=zCur+(zT-zCur)*Math.min(1,dt*5),ratio=zN/zCur;zCur=zN;camera.position.sub(tgt).multiplyScalar(ratio).add(tgt);prevP=p;
+ /* luces RGB */
+ hsl.setHSL((time*.08)%1,.9,.55);
+ rgbMats.forEach(m=>{const h=m.userData.h||0;if(powered){m.emissive.setHSL((time*.08+h)%1,.9,.55);m.emissiveIntensity=1.7}else{m.emissive.setHSL(h,.85,.55);m.emissiveIntensity=.6}});
+ pwrRing.material.emissiveIntensity=powered?2:0;
+ /* resaltado */
+ const pulse=.35+.25*Math.sin(time*4);
+ Object.entries(objs).forEach(([id,o])=>{if(id!==sel&&!o.hl)return;if(id===sel&&inspecting)return;const on=id===sel;o.hl=on;
+  o.meshes.forEach(m=>{if(!m.material.emissive||m.material.userData.rgb||m.userData.nopick||m===pwrRing)return;
+   if(on){m.material.emissive.copy(orange);m.material.emissiveIntensity=pulse}else{m.material.emissive.copy(m.userData.e0);m.material.emissiveIntensity=m.userData.ei0}})});
+ if(heat>0){objs.cpu.hl=true;objs.cpu.meshes.forEach(m=>{if(m.material.emissive&&!m.material.userData.rgb){m.material.emissive.setRGB(1,.15,0);m.material.emissiveIntensity=heat*3.2}})}
+ /* ventiladores */
+ spinners.forEach(s=>{const want=powered&&(s.owner==='caja'||s.owner==='fuente'||isIn(s.owner)&&objs[s.owner].t<.02)?(s.owner==='caja'?9:14):0;s.v+=(want-s.v)*Math.min(1,dt*1.5);if(!reduce)s.m.rotation.z+=s.v*dt});
+ /* con la tarjeta abierta, el 3D se aparta para que no la tape */
+ {const open=false,land=stage.clientWidth>stage.clientHeight;const tx=open&&land?(asideEl.offsetWidth+16)/2:0,ty=open&&!land?(asideEl.offsetHeight+16)/2:0;
+  vsX+=(tx-vsX)*Math.min(1,dt*6);vsY+=(ty-vsY)*Math.min(1,dt*6);
+  if(Math.abs(vsX)+Math.abs(vsY)>.5)camera.setViewOffset(stage.clientWidth,stage.clientHeight,vsX,vsY,stage.clientWidth,stage.clientHeight);else if(camera.view&&camera.view.enabled)camera.clearViewOffset()}
+ controls.update();
+ renderer.render(scene,camera);
+ /* calidad adaptable: si la tablet va justa, baja resolución y quita sombras */
+ fpsN++;fpsT+=dt;if(fpsT>2.5){const fps=fpsN/fpsT;fpsN=0;fpsT=0;
+  /* tablet lenta: primero 30 imágenes por segundo estables; si aún va justa, menos resolución */
+  if(qLvl===0&&fps<48){qLvl=1;fcap=28}else if(qLvl===1&&fps<24){qLvl=2;DPR=.8;renderer.setPixelRatio(.8);resize()}}
+ const w=stage.clientWidth,h=stage.clientHeight;
+ lbls.forEach(l=>{const id=l.dataset.id,o=objs[id];
+  bb.copy(o.lb).applyMatrix4(o.g.matrixWorld);bb.getCenter(v);if(id==='caja')v.y=bb.max.y+.35;else v.y=bb.max.y+.15;
+  v.project(camera);const vis=((id!=='caja'&&o.t>.6)||id===sel||(id==='caja'&&p>.6))&&v.z<1;
+  l.style.opacity=vis?1:0;l.style.pointerEvents=vis?'auto':'none';
+  l.style.left=((v.x+1)/2*w)+'px';l.style.top=((1-v.y)/2*h)+'px'});
+}
+refresh();frame();
+
+/* ---------- modelos reales (Sketchfab: "Computer Components" de crimsonfalcon, CC BY) ---------- */
+function loadPiezas(cb){const sc=document.createElement('script');sc.src='piezas.js';sc.onload=()=>{try{new THREE.GLTFLoader().parse(JSON.stringify(window.PIEZAS_GLTF),'',cb,e=>console.error('modelo',e))}catch(e){console.error('modelo',e)}};document.head.appendChild(sc)}
+if(THREE.GLTFLoader)loadPiezas(gl=>{
+ const src={};gl.scene.traverse(o=>{if(/^m_/.test(o.name)&&!src[o.name])src[o.name]=o});
+ const V=a=>new THREE.Vector3(...a);
+ function put(id,name,basis,sc,ctr){const m=src[name].clone(true),w=new THREE.Group();w.add(m);
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(basis[0]),V(basis[1]),V(basis[2])));m.scale.setScalar(sc);
+  const c=visBox(w,new THREE.Box3()).getCenter(new THREE.Vector3());m.position.sub(c).add(V(ctr));
+  w.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;x.material=x.material.clone();x.material.envMapIntensity=.6;
+   x.userData.e0=x.material.emissive.clone();x.userData.ei0=x.material.emissiveIntensity;objs[id].meshes.push(x);pickables.push(x)}});
+  objs[id].g.add(w);return w}
+ function hide(id,keep){objs[id].g.children.forEach(ch=>{if(ch.userData.model||(keep&&keep(ch)))return;ch.visible=false})}
+ const mark=w=>(w.userData.model=true,w);
+ if(!['m_cpu','m_heatsink','m_fan','m_ram','m_ssd','m_psu'].every(n=>src[n]))return;
+ hide('cpu');mark(put('cpu','m_cpu',[[0,0,-1],[0,1,0],[1,0,0]],.111,[.002,0,0]));
+ hide('disipador');mark(put('disipador','m_heatsink',[[0,0,-1],[0,1,0],[1,0,0]],.35,[.21,0,0]));
+ const fw=mark(put('disipador','m_fan',[[0,0,-1],[0,1,0],[1,0,0]],.19,[.55,0,0]));
+ let big=null,bt=0;fw.traverse(x=>{if(x.isMesh){const n=x.geometry.index?x.geometry.index.count:0;if(n>bt){bt=n;big=x}}});if(big)spinners.push({m:big,owner:'disipador',v:0});
+ hide('ram');
+ [-.075,.075].forEach(z=>mark(put('ram','m_ram',[[0,1,0],[1,0,0],[0,0,-1]],.134,[.18,0,z])));
+ hide('ssd');mark(put('ssd','m_ssd',[[1,0,0],[0,0,-1],[0,1,0]],.388,[0,.02,0]));
+ hide('fuente',ch=>ch.material&&ch.material.map===psuT);mark(put('fuente','m_psu',[[-1,0,0],[0,0,1],[0,1,0]],.4,[0,0,0]));
+ objs.fuente.g.children.forEach(ch=>{if(ch.material&&ch.material.map===psuT)ch.position.x=.014});
+ for(let i=pickables.length-1;i>=0;i--){let o=pickables[i],vis=true;while(o){if(!o.visible){vis=false;break}o=o.parent}if(!vis)pickables.splice(i,1)}
+ ['cpu','disipador','ram','ssd','fuente'].forEach(localCenter);renderer.shadowMap.needsUpdate=true;
+ if(sel)refresh();
+});
+}
+
+/* QR */
+$('#bq').onclick=()=>{
+ const url=SHARE_URL||location.href;$('#qm').hidden=false;$('#qr').innerHTML='';
+ if(window.QRCode){new QRCode($('#qr'),{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}
+ else $('#qr').textContent=url;
+};
+$('#qc').onclick=()=>$('#qm').hidden=true;
+/* pantalla completa (oculta las barras de Claude y del navegador) */
+{const bf=$('#bf'),IN=bf.innerHTML,OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+ const isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ const upd=()=>{const on=!!isFs();bf.innerHTML=on?OUT:IN;bf.setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa');bf.title=bf.getAttribute('aria-label')};
+ const fail=()=>{const m=$('#msg');m.className='warn';m.innerHTML='<b>No se ha podido poner en pantalla completa</b>Este navegador no lo permite aquí. Prueba a abrir la página en Chrome y volver a pulsar el botón.';m.hidden=false;setTimeout(()=>m.hidden=true,7000)};
+ bf.onclick=()=>{try{if(isFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return fail();const r=rq.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(fail)}}catch(e){fail()}};
+ document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}
+
+$('#qm').onclick=e=>{if(e.target.id==='qm')$('#qm').hidden=true};
+}
+</script>
+
+</html>
